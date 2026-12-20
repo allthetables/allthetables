@@ -3,7 +3,7 @@ import type { Config } from "./config.js";
 import { createTools, runTool, type ToolDefinition } from "./tools.js";
 
 export const SERVER_NAME = "allthetables";
-export const SERVER_VERSION = "0.1.0";
+export const SERVER_VERSION = "0.1.1";
 
 /** Builds the MCP server with the six allthetables tools registered. */
 export function createServer(config: Config, options: { fetch?: typeof fetch; now?: () => Date } = {}): McpServer {

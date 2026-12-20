@@ -5,3 +5,4 @@ dist-test/
 .DS_Store
 .env
 .env.*
+mcp-publisher
