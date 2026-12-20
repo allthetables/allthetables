@@ -125,7 +125,7 @@ test("find_available_tables description states the live charge, the test key and
   assert.match(tool.description, /charged per check/);
   assert.match(tool.description, /test key returns made-up tables/);
   assert.match(tool.description, /bookUrl.*booking system's own page/);
-  assert.match(tool.description, /does not make bookings/);
+  assert.match(tool.description, /guest completes the booking/);
 });
 
 test("date and time validation rejects bad input without calling the API", async () => {

@@ -109,7 +109,7 @@ Both expose the same six tools:
 | `ask_restaurants` | Find restaurants from a question in your own words | 5 |
 | `get_current_date_time` | Today's date and time, so "tonight" can be worked out | free |
 
-The server reports tables and hands back booking links. It does not make bookings.
+Every slot comes back with a link to the booking system's own page, where the guest books.
 
 ## Table alerts
 

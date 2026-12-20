@@ -1,6 +1,6 @@
 # allthetables-mcp
 
-allthetables-mcp is a Model Context Protocol server that lets an AI assistant search restaurants and check live table availability through allthetables. It runs over stdio, exposes six tools, and does not make bookings: each slot's `bookUrl` opens the booking system's own page for that time.
+allthetables-mcp is a Model Context Protocol server that lets an AI assistant search restaurants and check live table availability through allthetables. It runs over stdio and exposes six tools. Each slot's `bookUrl` opens the booking system's own page for that time, where the guest books.
 
 ## Tools
 

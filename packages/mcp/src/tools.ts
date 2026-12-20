@@ -212,7 +212,7 @@ export function createTools(): ToolDefinition[] {
       "Check live table availability at one venue for a date, time and party size. " +
       LIVE_CHARGE_NOTE +
       "Each slot's `bookUrl` opens the booking system's own page for that time. " +
-      "This server does not make bookings; the guest completes the booking on that page. " +
+      "The guest completes the booking on that page. " +
       "outcome is 'available', 'no_availability' (try another time), 'not_bookable' or 'unsupported' (do not retry), " +
       "or 'error' (no provider answered; retry later).",
     shape: {
@@ -246,7 +246,7 @@ export function createTools(): ToolDefinition[] {
       LIVE_CHARGE_NOTE +
       "The search horizon depends on how many weekdays are selected: 1 or 2 days looks up to 35 days ahead, " +
       "3 days 21 days, 4 to 6 days 14 days, all 7 days 7 days. Returns one entry per day with slots. " +
-      "Each slot's `bookUrl` opens the booking system's own page; this server does not make bookings.",
+      "Each slot's `bookUrl` opens the booking system's own page, where the guest completes the booking.",
     shape: {
       venueId: VENUE_ID.describe("Venue id from search_restaurants."),
       fromDate: DATE.describe("First date to search, YYYY-MM-DD."),

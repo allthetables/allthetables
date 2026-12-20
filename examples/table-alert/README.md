@@ -2,7 +2,7 @@
 
 A table alert watches one restaurant for a date and party size. Each round it checks availability. When a table appears, it prints each slot with its booking link, optionally POSTs the slots to a URL, and exits.
 
-It only reports tables and links to the booking system's own page. It does not book.
+It reports tables with a link to the booking system's own page, where you book.
 
 ## Run
 
