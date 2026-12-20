@@ -1,0 +1,55 @@
+{
+  "name": "allthetables-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for allthetables: restaurant search and live table availability across OpenTable, Resy, SevenRooms, Tock, TheFork and more",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "allthetables-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/allthetables/allthetables.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://allthetables.com/docs",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "restaurant",
+    "restaurants",
+    "reservations",
+    "availability",
+    "table-alerts",
+    "opentable",
+    "resy",
+    "sevenrooms",
+    "tock",
+    "thefork",
+    "allthetables",
+    "claude",
+    "cursor"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

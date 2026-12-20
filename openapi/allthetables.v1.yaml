@@ -1,0 +1,1219 @@
+openapi: 3.1.0
+info:
+  title: allthetables API
+  version: "1.0.0"
+  description: "The allthetables API gives read access to the venue catalogue, live table availability per venue, and natural-language venue discovery. Every request is authenticated with a partner id and one API key, and the key selects the test or live environment. Venue search and list calls are free; venue detail, availability and ask calls use credits."
+  contact:
+    url: https://allthetables.com
+  termsOfService: https://allthetables.com/terms
+externalDocs:
+  url: https://allthetables.com/docs
+  description: allthetables documentation
+servers:
+  - url: https://api.allthetables.com
+    description: Production
+
+security:
+  - partnerId: []
+    privateKey: []
+  - partnerId: []
+    publicKey: []
+
+tags:
+  - name: Venues
+    description: Search, list and read venue records.
+  - name: Availability
+    description: Live time slots for a venue, and the next days with slots.
+  - name: Ask
+    description: Natural-language venue discovery.
+
+paths:
+  /v1/venues:
+    get:
+      tags: [Venues]
+      operationId: searchVenues
+      summary: Search and list venues.
+      description: "Returns a paginated list of venues. Free: this call costs 0 credits. Each call counts toward the searches per day limit and the data read per-minute limit. When dateTime and covers are both given, each venue includes availableSlots for that moment, and each venue returned is metered as an availability check (2 credits per venue). The query and q parameters cannot be combined, and query cannot be combined with offsetVenueId. A venue search returns up to 500 results; asking for a result past 500 returns 400."
+      parameters:
+        - name: query
+          in: query
+          required: false
+          description: "Full-text search term (Algolia). Cannot be combined with offsetVenueId or q. Page with offset."
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          description: "Fuzzy name search in the database (trigram similarity). Composes with every other filter. Cannot be combined with query. Page with offset, not offsetVenueId."
+          schema:
+            type: string
+          example: Maido
+        - name: lat
+          in: query
+          required: false
+          description: "Alias of latitude."
+          schema:
+            type: number
+        - name: lng
+          in: query
+          required: false
+          description: "Alias of longitude."
+          schema:
+            type: number
+        - name: latitude
+          in: query
+          required: false
+          description: "Latitude for geo ranking and distance. Must be supplied together with longitude. Without radius or sort, results are ordered nearest first."
+          schema:
+            type: number
+        - name: longitude
+          in: query
+          required: false
+          description: "Longitude for geo ranking and distance. Must be supplied together with latitude."
+          schema:
+            type: number
+        - name: radius
+          in: query
+          required: false
+          description: "Radius in kilometres. With lat and lng, only venues within this distance of the point are returned."
+          schema:
+            type: number
+        - name: city
+          in: query
+          required: false
+          description: "Case-insensitive partial match against the venue's town or canonical city. Use when no coordinates are available."
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          description: "Comma-separated venue types: restaurant, bar, lounge, nightclub, members_club, wellness."
+          schema:
+            type: string
+          example: "bar,lounge"
+        - name: sort
+          in: query
+          required: false
+          description: "Sort key. distance requires lat and lng."
+          schema:
+            type: string
+            enum: [rating, reviews, priceBand, distance]
+        - name: order
+          in: query
+          required: false
+          description: "Sort direction for sort. Defaults to desc, or asc for sort=distance."
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: limit
+          in: query
+          required: false
+          description: "Number of results. Defaults to 20."
+          schema:
+            type: integer
+            minimum: 1
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          description: "Numeric offset for paging. Works with query, q and sort."
+          schema:
+            type: integer
+            minimum: 0
+        - name: offsetVenueId
+          in: query
+          required: false
+          description: "Cursor: the id of the last venue on the previous page. Under sort this becomes a compound cursor and pages stay correct."
+          schema:
+            type: string
+        - name: orderBy
+          in: query
+          required: false
+          description: "Legacy sort order. Defaults to name. Ignored when sort is set."
+          schema:
+            type: string
+            enum: [name, createdAt]
+        - name: covers
+          in: query
+          required: false
+          description: "Party size. Required, together with dateTime, to receive availableSlots."
+          schema:
+            type: integer
+            minimum: 1
+        - name: dateTime
+          in: query
+          required: false
+          description: "Date and time to check availability for, ISO 8601 without offset, for example 2027-01-15T19:00:00. Required, together with covers, to receive availableSlots."
+          schema:
+            type: string
+          example: "2027-01-15T19:00:00"
+        - name: availableSlotsOnly
+          in: query
+          required: false
+          description: "With dateTime and covers, excludes venues that have no availability."
+          schema:
+            type: boolean
+        - name: cuisineFilterIds
+          in: query
+          required: false
+          description: "Cuisine filter ids. Pass repeated parameters or a list."
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+        - name: minRating
+          in: query
+          required: false
+          description: "Minimum evaluation score, 0 to 10."
+          schema:
+            type: number
+            minimum: 0
+            maximum: 10
+        - name: ratingMin
+          in: query
+          required: false
+          description: "Only venues with a review average of at least this value, 0 to 10. Alias of minReviewAverage."
+          schema:
+            type: number
+            minimum: 0
+            maximum: 10
+        - name: minReviewAverage
+          in: query
+          required: false
+          description: "Minimum review average, 0 to 10."
+          schema:
+            type: number
+            minimum: 0
+            maximum: 10
+        - name: minReviewCount
+          in: query
+          required: false
+          description: "Minimum number of reviews."
+          schema:
+            type: integer
+            minimum: 0
+        - name: googlePlaceId
+          in: query
+          required: false
+          description: "Exact match on the venue's Google Places place_id. Composes with every other filter."
+          schema:
+            type: string
+        - name: countryCode
+          in: query
+          required: false
+          description: "ISO 3166-1 alpha-2 country code, for example GB or US."
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{2}$"
+        - name: town
+          in: query
+          required: false
+          description: "Case-insensitive partial match on the venue's town."
+          schema:
+            type: string
+        - name: featuredIn
+          in: query
+          required: false
+          description: "Award or list slugs, for example michelin_one_star. Pass repeated parameters or a list."
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+        - name: openOnDay
+          in: query
+          required: false
+          description: "Only venues open on this weekday, as a lowercase name such as friday."
+          schema:
+            type: string
+        - name: openAtTime
+          in: query
+          required: false
+          description: "Time in HH:mm. Requires openOnDay."
+          schema:
+            type: string
+            pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          example: "19:00"
+        - name: includeTotal
+          in: query
+          required: false
+          description: "Adds total and hasMore to the response. This adds a count query, so leave it out when the count is not needed."
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: A page of venues.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VenueList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/venues/{venueId}:
+    get:
+      tags: [Venues]
+      operationId: getVenue
+      summary: Get one venue by id.
+      description: "Returns the full profile of one venue, including reviews, menus, facilities and the descriptive attributes that are only populated on this endpoint. Costs 1 credit per call (1p) on a live key. Test keys on Free and Pay as you go are metered in the same way."
+      parameters:
+        - $ref: "#/components/parameters/VenueId"
+      responses:
+        "200":
+          description: The venue.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [venue]
+                properties:
+                  venue:
+                    $ref: "#/components/schemas/Venue"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/venues/by-google-place-id/{placeId}:
+    get:
+      tags: [Venues]
+      operationId: getVenueByGooglePlaceId
+      summary: Get one venue by Google Places place_id.
+      description: "Returns the full profile of the venue whose Google Places place_id matches placeId. Returns 404 when no venue matches. Costs 1 credit per call (1p), the same as the venue detail call by id."
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          description: "Google Places place_id."
+          schema:
+            type: string
+          example: ChIJN1t_tDeuEmsRUsoyG83frY4
+      responses:
+        "200":
+          description: The venue.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [venue]
+                properties:
+                  venue:
+                    $ref: "#/components/schemas/Venue"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/venues/{venueId}/availability:
+    get:
+      tags: [Availability]
+      operationId: getAvailability
+      summary: Get live time slots for one venue.
+      description: "Returns available time slots for one venue, date and party size, fetched live from the venue's reservation book. Costs 2 credits per venue checked (2p) on a live key. Test keys on Free and Pay as you go return made-up availability and cost no credits. The outcome field says whether the answer is available, no_availability, not_bookable, unsupported or error."
+      parameters:
+        - $ref: "#/components/parameters/VenueId"
+        - name: dateTime
+          in: query
+          required: true
+          description: "Anchor date and time, ISO 8601. Slots are returned around it."
+          schema:
+            type: string
+          example: "2027-01-15T19:00:00"
+        - name: covers
+          in: query
+          required: true
+          description: "Party size."
+          schema:
+            type: integer
+            minimum: 1
+          example: 2
+        - name: provider
+          in: query
+          required: false
+          description: "Return slots from one provider only, for example openTable or resy."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The availability answer for the venue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+              example:
+                success: true
+                outcome: available
+                cached: false
+                bookUrlExpiresAt: "2027-01-15T18:30:00Z"
+                slots:
+                  - timeSlot: "19:00"
+                    date: "2027-01-15"
+                    provider: sevenRooms
+                    url: "https://api.allthetables.com/go/b1.EXAMPLE"
+                    bookUrl: "https://api.allthetables.com/go/b1.EXAMPLE"
+                    bookingFormAction: website
+                    tag: Garden
+                providerResults:
+                  - provider: sevenRooms
+                    status: available
+                    slotCount: 1
+                providerErrors: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/venues/{venueId}/next-availability:
+    get:
+      tags: [Availability]
+      operationId: getNextAvailability
+      summary: Find the next days with slots for one venue.
+      description: "Scans forward from dateTime and returns one entry per day that has availability, for a calendar or date picker. The search horizon depends on the number of weekdays selected: 1 or 2 days scan up to 35 days ahead, 3 days up to 21, 4 to 6 days up to 14, and all 7 days up to 7. Metered as availability: 2 credits per venue checked (2p) on a live key, the same as the single-day availability call. Test keys on Free and Pay as you go cost no credits."
+      parameters:
+        - $ref: "#/components/parameters/VenueId"
+        - name: dateTime
+          in: query
+          required: true
+          description: "Start of the search window, ISO 8601."
+          schema:
+            type: string
+          example: "2027-01-15T12:00:00"
+        - name: covers
+          in: query
+          required: true
+          description: "Party size."
+          schema:
+            type: integer
+            minimum: 1
+          example: 2
+        - name: "selectedDays[]"
+          in: query
+          required: false
+          description: "Restrict the search to these weekdays, as lowercase names such as friday. Repeat the parameter for each day. Fewer days give a wider search horizon."
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+          example: [friday, saturday]
+      responses:
+        "200":
+          description: One entry per day that has availability. The array is empty when no day in the horizon has slots.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NextAvailabilityDay"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/ask:
+    post:
+      tags: [Ask]
+      operationId: askVenues
+      summary: Find venues from a natural-language query.
+      description: "Ranks venues that match a natural-language query, using an LLM query planner and hybrid vector and keyword search. Costs 5 credits per call (5p). When availability is true, each venue returned is also checked for availability at 2 credits per venue. Unsupported cuisine and facility values are ignored rather than rejected, and are reported in queryPlan.appliedFilters."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskRequest"
+            example:
+              query: "vegan restaurant with BYOB tonight at 7pm in London"
+              availability: true
+              dateTime: "2027-01-15T19:00:00"
+              covers: 2
+              availableOnly: true
+      responses:
+        "200":
+          description: Ranked venues and the query plan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AskResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+components:
+  securitySchemes:
+    partnerId:
+      type: apiKey
+      in: header
+      name: x-partner-id
+      description: "Partner UUID issued with the account. Always required."
+    privateKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: "Private API key. Server use only. Send together with x-partner-id."
+    publicKey:
+      type: apiKey
+      in: header
+      name: x-public-key
+      description: "Public API key. Safe for browser and mobile code. Send together with x-partner-id."
+
+  parameters:
+    VenueId:
+      name: venueId
+      in: path
+      required: true
+      description: "Internal venue UUID."
+      schema:
+        type: string
+        format: uuid
+      example: d11870bb-c8f3-4395-bae9-f3e774840410
+
+  responses:
+    BadRequest:
+      description: "Bad request. A required parameter is missing or invalid, or a search asked for a result past the search depth of 500."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            status: 400
+            message: "dateTime is required."
+    Unauthorized:
+      description: "Unauthorised. The partner id or key is missing, does not match the header type, or has been disabled."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            status: 401
+            message: "Unauthorised."
+    PaymentRequired:
+      description: "Payment required. The account has no credits left for this paid call. Top up at topUpUrl."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            status: 402
+            message: "Not enough credits for this availability check."
+            balance: 0
+            required: 2
+            topUpUrl: "https://example.com/top-up"
+    NotFound:
+      description: "Not found. No venue matches the id or place_id, or the resource does not exist."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            status: 404
+            message: "Venue not found."
+    RateLimited:
+      description: "Rate limit exceeded. Wait for Retry-After seconds, then retry. A day limit does not reset until its window ends."
+      headers:
+        RateLimit-Limit:
+          description: "The limit for the category of the call."
+          schema:
+            type: integer
+        RateLimit-Remaining:
+          description: "Calls left in the current window."
+          schema:
+            type: integer
+        Retry-After:
+          description: "Seconds until the window resets."
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            status: 429
+            message: "Rate limit reached for availability (60 per minute). Try again in 12 seconds."
+            limit: 60
+            window: minute
+            category: availability
+            tier: tier1
+            upgradeUrl: "https://example.com/upgrade"
+
+  schemas:
+    Error:
+      type: object
+      description: "Every error response has this shape. There are no separate machine-readable codes: branch on the HTTP status."
+      required: [status, message]
+      properties:
+        status:
+          type: integer
+          description: "The HTTP status code, repeated in the body."
+        message:
+          type: string
+          description: "A human-readable message."
+        balance:
+          type: number
+          description: "402 only. Credits remaining."
+        required:
+          type: number
+          description: "402 only. Credits the call needs."
+        topUpUrl:
+          type: string
+          format: uri
+          description: "402 only. Where to top up."
+        limit:
+          type: integer
+          description: "429 only. The limit that was hit."
+        window:
+          type: string
+          enum: [minute, day]
+          description: "429 only."
+        category:
+          type: string
+          enum: [availability, venue_detail, data_read, ask, searches, distinct_venues, link_opens]
+          description: "429 only. The limit category."
+        tier:
+          type: string
+          description: "429 only. The account's current tier."
+        upgradeUrl:
+          type: string
+          format: uri
+          description: "429 only. Where to raise the limit."
+
+    Venue:
+      type: object
+      description: "A venue. Reviews, menus, facilities and the descriptive attributes are only populated on the single-venue endpoints."
+      required: [id, name, description, images, category, isOpen, evaluation, featuredIn, contact, social, location, bookingFlow, cuisineFilters, openingTimes]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: "Internal venue UUID. This is the only identifier needed."
+        name:
+          type: string
+        description:
+          type: string
+        images:
+          type: array
+          items:
+            type: object
+            required: [url]
+            properties:
+              url:
+                type: string
+                format: uri
+        logoUrl:
+          type: string
+          format: uri
+        currencyCode:
+          type: string
+          description: "ISO 4217 currency code, for example GBP."
+        priceBand:
+          type: integer
+          minimum: 1
+          maximum: 4
+        category:
+          type: string
+          enum: [restaurant, bar, lounge, nightclub, members_club, wellness]
+        aiReviewSummary:
+          type: string
+        cancellationPolicy:
+          type: string
+          description: "The venue's cancellation policy text. Present only when known."
+        dressCode:
+          type: string
+          description: "For example Smart Casual. Single-venue endpoints only."
+        paymentOptions:
+          type: array
+          items:
+            type: string
+          description: "For example Visa, Mastercard, Amex. Single-venue endpoints only."
+        parkingInfo:
+          type: string
+          description: "Short parking summary. Single-venue endpoints only."
+        parkingDetails:
+          type: string
+          description: "Longer parking description. Single-venue endpoints only."
+        publicTransit:
+          type: string
+          description: "Nearby transit notes. Single-venue endpoints only."
+        accessibilityDetails:
+          type: array
+          items:
+            type: string
+          description: "For example Wheelchair Access. Single-venue endpoints only."
+        isOpen:
+          type: boolean
+          description: "False when the venue is unpublished, for example permanently closed."
+        evaluation:
+          type: object
+          required: [score, reviews]
+          properties:
+            score:
+              type: number
+            reviews:
+              type: object
+              required: [count]
+              properties:
+                average:
+                  type: number
+                  minimum: 0
+                  maximum: 10
+                  description: "Aggregate rating, 0 to 10."
+                count:
+                  type: integer
+                  description: "Total reviews across all platforms."
+                sources:
+                  type: array
+                  description: "Per-platform breakdown. Only platforms with data are included. Averages use the same 0 to 10 scale."
+                  items:
+                    type: object
+                    required: [source]
+                    properties:
+                      source:
+                        type: string
+                        enum: [google, tripAdvisor, bookingProvider]
+                      providers:
+                        type: array
+                        description: "For bookingProvider: the booking platform type keys the rating came from, for example openTable."
+                        items:
+                          type: string
+                      average:
+                        type: number
+                      count:
+                        type: integer
+        featuredIn:
+          type: array
+          description: "Awards and curated lists the venue belongs to, including Michelin accolades."
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+                description: "Accolade or list slug, for example michelin_one_star."
+              display:
+                type: string
+              shortDisplay:
+                type: string
+              svgIcon:
+                type: string
+        contact:
+          type: object
+          properties:
+            website:
+              type: string
+              format: uri
+            phone:
+              type: string
+            email:
+              type: string
+              format: email
+        social:
+          type: object
+          properties:
+            instagram:
+              type: string
+            facebook:
+              type: string
+            twitter:
+              type: string
+            tiktok:
+              type: string
+        location:
+          type: object
+          required: [timezone, geo, address]
+          properties:
+            timezone:
+              type: string
+              description: "IANA time zone, for example Europe/London."
+            geo:
+              type: object
+              required: [latitude, longitude]
+              properties:
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+            address:
+              type: object
+              properties:
+                line1:
+                  type: string
+                town:
+                  type: string
+                postCode:
+                  type: string
+                countryCode:
+                  type: string
+                  description: "ISO 3166-1 alpha-2."
+        bookingFlow:
+          type: object
+          description: "How the venue is set up for the website flow. Included as the venue object documents it."
+          required: [type, websiteAction]
+          properties:
+            type:
+              type: string
+              enum: [unavailable, website, availability_only]
+            websiteAction:
+              type: object
+              required: [url, label]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                label:
+                  type: string
+        providers:
+          type: array
+          description: "Provider type keys, for example openTable and resy. External provider ids and deep links are never returned."
+          items:
+            type: string
+        cuisineFilters:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+        openingTimes:
+          type: array
+          items:
+            type: object
+            required: [day, periods]
+            properties:
+              day:
+                type: string
+                description: "Lowercase weekday name, monday to sunday."
+              periods:
+                type: array
+                items:
+                  type: object
+                  required: [startHHmm, finishHHmm]
+                  properties:
+                    startHHmm:
+                      type: string
+                      example: "12:00"
+                    finishHHmm:
+                      type: string
+                      example: "15:00"
+        openingTimesDescription:
+          type: string
+          description: "Free-text hours, for providers that only expose text."
+        facilities:
+          type: array
+          description: "Single-venue endpoints only."
+          items:
+            type: object
+            required: [internal, display]
+            properties:
+              internal:
+                type: string
+              display:
+                type: string
+        reviews:
+          type: array
+          description: "Guest review snippets. Single-venue endpoints only."
+          items:
+            type: object
+            required: [source, review]
+            properties:
+              source:
+                type: string
+                description: "Platform the snippet came from, for example google or tripAdvisor."
+              review:
+                type: string
+              author:
+                type: string
+              score:
+                type: number
+              reviewDate:
+                type: string
+                format: date
+        menus:
+          type: array
+          description: "Single-venue endpoints only."
+          items:
+            type: object
+            required: [type]
+            properties:
+              type:
+                type: string
+              url:
+                type: string
+                format: uri
+        availableSlots:
+          type: array
+          description: "Present when availability was requested with dateTime and covers."
+          items:
+            $ref: "#/components/schemas/Slot"
+        distanceFrom:
+          type: number
+          description: "Distance in metres from the lat and lng given in the request. Present when coordinates were provided."
+        externalIds:
+          type: object
+          description: "Third-party reference ids, present only when known."
+          properties:
+            googlePlaceId:
+              type: string
+              description: "Google Places place_id."
+            michelinId:
+              type: integer
+            tripAdvisorLocationId:
+              type: integer
+
+    VenueList:
+      type: object
+      required: [venues]
+      properties:
+        venues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Venue"
+        offsetVenueId:
+          type: string
+          description: "Cursor for the next page. Pass it back as offsetVenueId."
+        offset:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+          description: "Only present when includeTotal=true."
+        hasMore:
+          type: boolean
+          description: "Only present when includeTotal=true."
+
+    Slot:
+      type: object
+      description: "A time slot that has availability. The url and bookUrl fields lead to the provider page for this time."
+      required: [timeSlot, date, url, bookUrl, provider, bookingFormAction]
+      properties:
+        timeSlot:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          description: "Local time in HH:mm."
+          example: "19:00"
+        date:
+          type: string
+          format: date
+          description: "ISO 8601 date."
+        url:
+          type: string
+          format: uri
+          description: "Booking link on Free and Pay as you go keys, the same as bookUrl. Enterprise keys receive the provider URL here."
+        bookUrl:
+          type: string
+          format: uri
+          description: "Link on the allthetables domain. Redirects with 302 to the provider page for this slot. Valid for about 60 minutes. An expired link returns 410. Each open counts toward the daily link opens limit, and over the cap returns 429."
+          example: "https://api.allthetables.com/go/b1.EXAMPLE"
+        provider:
+          type: string
+          description: "Provider type key, for example openTable or resy."
+        tag:
+          type: string
+          description: "Display label, for example Garden or Bar."
+        bookingFormAction:
+          type: string
+          enum: [website]
+          description: "How the slot is completed. website means the guest is sent to the provider page."
+
+    ProviderResult:
+      type: object
+      description: "What one booking provider did with the request. Failures are also listed in providerErrors."
+      required: [provider, status, slotCount]
+      properties:
+        provider:
+          type: string
+          description: "Provider type key, for example openTable or resy."
+        status:
+          type: string
+          enum: [available, no_availability, not_bookable, unsupported, error]
+        slotCount:
+          type: integer
+          description: "How many of the returned slots come from this provider."
+        message:
+          type: string
+          description: "Why, in words. Absent when the provider answered normally."
+        failureKind:
+          type: string
+          enum: [timeout, http_error, provider_error, configuration]
+          description: "Only when status is error."
+        httpStatus:
+          type: integer
+          description: "Only when status is error and the provider returned an HTTP status."
+
+    AvailabilityResponse:
+      type: object
+      required: [success, outcome, cached, slots, providerResults, providerErrors]
+      properties:
+        success:
+          type: boolean
+          description: "True when the answer can be acted on: there are slots to offer, or at least one provider answered and nothing is free. False for not_bookable, unsupported and error."
+        outcome:
+          type: string
+          description: "One word for the whole answer. available: at least one provider returned slots, offer them. no_availability: at least one provider answered and nothing is free, try another time or party size. not_bookable: the venue does not take requests through any provider held for it, do not retry. unsupported: the venue is only on providers that cannot be booked through, do not retry. error: no provider answered and at least one failed, retry later."
+          enum: [available, no_availability, not_bookable, unsupported, error]
+        cached:
+          type: boolean
+          description: "Whether the answer came from the availability cache. This endpoint always fetches live, so this is false."
+        cacheDetails:
+          type: object
+          description: "Cache source and expiry. Present only when cached is true. The docs do not list its fields."
+          additionalProperties: true
+        bookUrlExpiresAt:
+          type: string
+          format: date-time
+          description: "When the bookUrl links in this answer expire."
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slot"
+        providerResults:
+          type: array
+          description: "One entry per provider the venue is listed on."
+          items:
+            $ref: "#/components/schemas/ProviderResult"
+        providerErrors:
+          type: array
+          description: "Errors reported against providers, as a flat list. The same information as providerResults."
+          items:
+            $ref: "#/components/schemas/ProviderResult"
+        venue:
+          $ref: "#/components/schemas/Venue"
+
+    NextAvailabilityDay:
+      type: object
+      required: [success, cached, dateTime, slots]
+      properties:
+        success:
+          type: boolean
+        cached:
+          type: boolean
+        dateTime:
+          type: string
+          format: date-time
+          description: "Start of the day with availability."
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slot"
+
+    AskRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          description: "Natural-language venue query. Dish-level requests such as ramen or tacos belong here, not in cuisines."
+        summary:
+          type: boolean
+          default: false
+          description: "Return a one-sentence answer written by an LLM. Adds it as summary in the response."
+        availability:
+          type: boolean
+          default: false
+          description: "Fetch live availability for each result. Requires dateTime and covers. Each venue checked costs 2 credits."
+        availableOnly:
+          type: boolean
+          default: false
+          description: "When availability is true, exclude venues with no slots."
+        dateTime:
+          type: string
+          description: "Target date and time, ISO 8601. Required when availability is true."
+          example: "2027-01-15T19:00:00"
+        covers:
+          type: integer
+          minimum: 1
+          description: "Party size. Required when availability is true."
+        lat:
+          type: number
+          description: "Latitude. Used with radiusKm for geo filtering. Preferred over location."
+        lng:
+          type: number
+          description: "Longitude. Used with radiusKm for geo filtering. Preferred over location."
+        location:
+          type: string
+          description: "Free-text location, used when coordinates are not available. Unresolved locations are ignored and reported in queryPlan."
+        countryCode:
+          type: string
+          description: "ISO 3166-1 alpha-2 hint, for example GB. Used for geocoding only. Unsupported values are ignored."
+        countryName:
+          type: string
+          description: "Country name fallback, for example United Kingdom. Used for geocoding only."
+        radiusKm:
+          type: number
+          default: 25
+          description: "Search radius in kilometres."
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+          description: "Maximum number of venues to return."
+        cuisines:
+          type: array
+          items:
+            type: string
+          description: "Cuisine filters. Only the supported values are applied. Unsupported values are ignored and reported in queryPlan.appliedFilters.unsupportedCuisines. Supported values include italian, japanese, vegan, cocktail bar and steakhouse."
+        facilities:
+          type: array
+          items:
+            type: string
+          description: "Facility filters. Only the supported values are applied. Unsupported values are ignored and reported in queryPlan.appliedFilters.unsupportedFacilities. Supported values include baby_chairs, byob, dog_friendly, outdoor_seating and vegan_options."
+        priceBands:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 4
+          description: "Restrict to these price bands, 1 to 4."
+        minRating:
+          type: number
+          minimum: 0
+          maximum: 10
+          description: "Minimum review average, 0 to 10."
+
+    AskResponse:
+      type: object
+      required: [venues, total, queryPlan]
+      properties:
+        venues:
+          type: array
+          items:
+            type: object
+            required: [venue]
+            properties:
+              venue:
+                $ref: "#/components/schemas/Venue"
+              relevanceScore:
+                type: number
+                description: "Similarity score from the vector index."
+              matchedSections:
+                type: array
+                description: "Sections that matched the query."
+                items:
+                  type: string
+                  enum: [profile, menu, reviews, accolades]
+              availability:
+                type: object
+                description: "Only present when availability is true."
+                required: [success, slots]
+                properties:
+                  success:
+                    type: boolean
+                  slots:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Slot"
+        total:
+          type: integer
+        summary:
+          type: string
+          description: "Only present when summary is true."
+        queryPlan:
+          type: object
+          description: "How the query was interpreted. Always present, even when total is 0."
+          required: [semanticQuery]
+          properties:
+            semanticQuery:
+              type: string
+              description: "The cleaned query sent to the vector index."
+            resolvedLocation:
+              type: string
+            resolvedPlaceName:
+              type: string
+            resolvedCountryCode:
+              type: string
+              description: "ISO 3166-1 alpha-2."
+            resolvedCityKey:
+              type: string
+            resolvedLat:
+              type: number
+            resolvedLng:
+              type: number
+            granularity:
+              type: string
+              enum: [country, region, city, neighborhood, point]
+            radiusKm:
+              type: number
+            appliedFilters:
+              type: object
+              properties:
+                cuisines:
+                  type: array
+                  items:
+                    type: string
+                facilities:
+                  type: array
+                  items:
+                    type: string
+                unsupportedCuisines:
+                  type: array
+                  items:
+                    type: string
+                unsupportedFacilities:
+                  type: array
+                  items:
+                    type: string
+                unsupportedLocation:
+                  type: string
+                priceBands:
+                  type: array
+                  items:
+                    type: integer
+                minRating:
+                  type: number
+                accolades:
+                  type: array
+                  items:
+                    type: string
+            relaxationLevel:
+              type: integer
+              minimum: 0
+              description: "0 means strict. Higher values mean filters were relaxed to avoid empty results."
+            relaxedFilters:
+              type: array
+              description: "Filters that were relaxed, such as geo, cuisines or facilities."
+              items:
+                type: string
+            notes:
+              type: array
+              description: "Plain-language explanations from the planner and search."
+              items:
+                type: string
