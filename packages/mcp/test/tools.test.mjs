@@ -171,8 +171,10 @@ test("find_next_available_tables sends anchor time, covers and repeated selected
         date: "2027-06-18",
         success: true,
         slots: [{ time: "19:30", date: "2027-06-18", provider: "resy", bookUrl: "https://x/go/1" }],
+        totalSlots: 1,
       },
     ],
+    totalDays: 1,
   });
 });
 
@@ -361,7 +363,29 @@ test("ask_restaurants with availability returns trimmed slots per venue", async 
   assert.deepEqual(result.structuredContent.venues[0].availability, {
     success: true,
     slots: [{ time: "20:00", date: "2027-06-18", provider: "resy", bookUrl: "https://x/go/2" }],
+    totalSlots: 1,
   });
+});
+
+test("find_available_tables returns the 12 slots nearest the asked time, in time order, with the full count", async () => {
+  const slots = [];
+  for (let hour = 12; hour <= 22; hour += 1) {
+    for (const minute of ["00", "30"]) {
+      slots.push({ timeSlot: `${hour}:${minute}`, date: "2027-06-18", provider: "resy", bookUrl: `https://x/go/${hour}${minute}` });
+    }
+  }
+  const { result } = await call(
+    "find_available_tables",
+    { venueId: VENUE_ID, date: "2027-06-18", time: "20:00" },
+    { respond: () => jsonResponse({ success: true, outcome: "available", slots }) },
+  );
+  const out = result.structuredContent;
+  assert.equal(out.totalSlots, 22);
+  assert.equal(out.slots.length, 12);
+  const times = out.slots.map((slot) => slot.time);
+  assert.deepEqual(times, [...times].sort());
+  assert.ok(times.includes("20:00"));
+  assert.ok(!times.includes("12:00"));
 });
 
 test("ask_restaurants with availability needs a date", async () => {
