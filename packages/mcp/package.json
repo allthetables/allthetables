@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "allthetables-mcp": "./dist/index.js"
+    "allthetables-mcp": "dist/index.js"
   },
   "files": [
     "dist",
