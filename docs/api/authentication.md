@@ -1,25 +1,25 @@
 # Authentication
 
-Partner ID, public vs private keys, and the live and test environments.
+Public vs private keys, and the live and test environments.
 
-Your AllTheTables account is issued a partner ID and a set of API keys. Keys are UUIDs and come in two types (`public` / `private`) across two environments (`live` / `test`). Manage them in the portal under **API keys**.
+Your AllTheTables account is issued a set of API keys. Keys are UUIDs and come in two types (`public` / `private`) across two environments (`live` / `test`). Manage them in the portal under **API keys**.
 
 All API requests must be made over HTTPS. Requests without valid authentication will fail with `401`.
 
 ## Request headers
 
-Every request must include your partner ID plus exactly one key header:
+Every request must include exactly one key header:
 
 | Header | Required | Description |
 |---|---|---|
-| `x-partner-id` | Always | Your partner UUID |
 | `x-public-key` | Client-side | Public key — safe to include in browser and mobile code |
 | `x-api-key` | Server-side | Private API key — keep secret, server use only |
 
-Send either `x-public-key` **or** `x-api-key` together with `x-partner-id`. Requests missing both key headers receive `401 Unauthorised`.
+Send either `x-public-key` **or** `x-api-key`. Requests without a key header receive `401 Unauthorised`.
+
+`x-partner-id` is no longer needed. Integrations that still send it keep working.
 
 ```http
-x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456
 x-public-key: 85fd642d-2d22-4ff2-91b4-d25fbb28d445
 ```
 

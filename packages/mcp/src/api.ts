@@ -4,7 +4,8 @@ export const REQUEST_TIMEOUT_MS = 30_000;
 
 export interface ApiSettings {
   baseUrl: string;
-  partnerId: string;
+  /** Optional. Sent as x-partner-id only when set. */
+  partnerId?: string;
   key: ApiKeyConfig;
   fetch: typeof fetch;
   timeoutMs: number;
@@ -47,9 +48,11 @@ export function buildUrl(settings: ApiSettings, request: ApiRequest): string {
 export async function apiRequest(settings: ApiSettings, request: ApiRequest): Promise<unknown> {
   const headers: Record<string, string> = {
     accept: "application/json",
-    "x-partner-id": settings.partnerId,
     [settings.key.header]: settings.key.value,
   };
+  if (settings.partnerId) {
+    headers["x-partner-id"] = settings.partnerId;
+  }
   const init: RequestInit = { method: request.method, headers };
   if (request.body !== undefined) {
     headers["content-type"] = "application/json";

@@ -36,14 +36,19 @@ test("loadConfig uses the public key header when only ATT_PUBLIC_KEY is set", ()
 
 test("loadConfig reports every problem instead of throwing", () => {
   const none = loadConfig({});
-  assert.equal(none.problems.length, 2);
-  assert.match(none.problems[0], /ATT_PARTNER_ID/);
-  assert.match(none.problems[1], /ATT_API_KEY/);
-  assert.match(none.problems[1], /ATT_PUBLIC_KEY/);
+  assert.equal(none.problems.length, 1);
+  assert.match(none.problems[0], /ATT_API_KEY/);
+  assert.match(none.problems[0], /ATT_PUBLIC_KEY/);
 
   const both = loadConfig({ ATT_PARTNER_ID: PARTNER_ID, ATT_API_KEY: "a", ATT_PUBLIC_KEY: "b" });
   assert.equal(both.key, undefined);
   assert.match(both.problems[0], /only one/);
+});
+
+test("loadConfig has no problems with only a key, and partnerId stays undefined", () => {
+  const config = loadConfig({ ATT_API_KEY: API_KEY });
+  assert.equal(config.partnerId, undefined);
+  assert.deepEqual(config.problems, []);
 });
 
 test("buildUrl keeps repeated and bracketed query names in order", () => {

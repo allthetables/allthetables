@@ -14,7 +14,6 @@ function required(name) {
   return value;
 }
 
-const partnerId = required("ATT_PARTNER_ID");
 const apiKey = required("ATT_API_KEY");
 const venueId = required("VENUE_ID");
 const date = required("DATE");
@@ -30,7 +29,7 @@ if (!Number.isFinite(intervalMinutes) || intervalMinutes < 5) {
   fail("INTERVAL_MINUTES must be 5 or more.");
 }
 
-const client = new AllTheTables({ partnerId, apiKey });
+const client = new AllTheTables({ apiKey });
 const dateTime = `${date}T${time}:00`;
 const intervalMs = intervalMinutes * 60 * 1000;
 

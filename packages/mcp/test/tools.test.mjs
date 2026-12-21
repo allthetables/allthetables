@@ -466,13 +466,14 @@ test("a network failure becomes an isError result instead of throwing", async ()
   assert.match(textOf(result), /fetch failed/);
 });
 
-test("missing ATT_PARTNER_ID produces an isError naming the variable and makes no call", async () => {
+test("a key alone is enough: no config problems and the request carries no x-partner-id", async () => {
   const config = loadConfig({ ATT_API_KEY: API_KEY });
-  const stub = stubFetch();
-  const result = await runTool(tools, config, "search_restaurants", { city: "London" }, { fetch: stub.fn });
-  assert.equal(result.isError, true);
-  assert.match(textOf(result), /ATT_PARTNER_ID/);
-  assert.equal(stub.calls.length, 0);
+  assert.deepEqual(config.problems, []);
+  const { result, calls } = await call("find_available_tables", { venueId: VENUE_ID, date: "2027-06-18" }, { config });
+  assert.notEqual(result.isError, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].headers["x-partner-id"], undefined);
+  assert.equal(calls[0].headers["x-api-key"], API_KEY);
 });
 
 test("missing key variables name both ATT_API_KEY and ATT_PUBLIC_KEY", async () => {

@@ -8,22 +8,16 @@
     "source": "github"
   },
   "websiteUrl": "https://allthetables.com/docs/mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "allthetables-mcp",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
-        {
-          "name": "ATT_PARTNER_ID",
-          "description": "Your allthetables partner ID",
-          "isRequired": true,
-          "isSecret": false
-        },
         {
           "name": "ATT_API_KEY",
           "description": "Your allthetables private API key (a test key returns made-up availability for free)",
@@ -38,12 +32,6 @@
       "type": "streamable-http",
       "url": "https://api.allthetables.com/mcp",
       "headers": [
-        {
-          "name": "x-partner-id",
-          "description": "Your allthetables partner ID",
-          "isRequired": true,
-          "isSecret": false
-        },
         {
           "name": "x-api-key",
           "description": "Your allthetables private API key",

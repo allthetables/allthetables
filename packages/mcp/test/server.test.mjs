@@ -28,7 +28,7 @@ test("in-process MCP client lists the six tools and gets a date-time result with
 
   const missing = await client.callTool({ name: "search_restaurants", arguments: { city: "London" } });
   assert.equal(missing.isError, true);
-  assert.match(missing.content[0].text, /ATT_PARTNER_ID/);
+  assert.match(missing.content[0].text, /ATT_API_KEY/);
 
   await client.close();
   await server.close();

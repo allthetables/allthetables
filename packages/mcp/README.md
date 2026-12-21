@@ -15,13 +15,12 @@ allthetables-mcp is a Model Context Protocol server that lets an AI assistant se
 
 ## Set-up
 
-You need a partner ID and an API key. Both are in the allthetables portal under **API keys**.
+You need an API key, from the allthetables portal under **API keys**. `ATT_PARTNER_ID` is optional and no longer needed.
 
 ### Claude Code
 
 ```sh
 claude mcp add allthetables \
-  --env ATT_PARTNER_ID=your-partner-id \
   --env ATT_API_KEY=your-api-key \
   -- npx -y allthetables-mcp
 ```
@@ -37,7 +36,6 @@ Add this to `claude_desktop_config.json`, then restart the app:
       "command": "npx",
       "args": ["-y", "allthetables-mcp"],
       "env": {
-        "ATT_PARTNER_ID": "your-partner-id",
         "ATT_API_KEY": "your-api-key"
       }
     }
@@ -56,7 +54,6 @@ Add this to `.cursor/mcp.json`:
       "command": "npx",
       "args": ["-y", "allthetables-mcp"],
       "env": {
-        "ATT_PARTNER_ID": "your-partner-id",
         "ATT_API_KEY": "your-api-key"
       }
     }
@@ -68,7 +65,7 @@ Add this to `.cursor/mcp.json`:
 
 | Variable | Required | Description |
 |---|---|---|
-| `ATT_PARTNER_ID` | Yes | Your partner ID. Sent as `x-partner-id`. |
+| `ATT_PARTNER_ID` | No | Optional and no longer needed. Sent as `x-partner-id` only when set. |
 | `ATT_API_KEY` | One of the two keys | Private key, sent as `x-api-key`. Server-side use only. |
 | `ATT_PUBLIC_KEY` | One of the two keys | Public key, sent as `x-public-key`. Set this instead of `ATT_API_KEY` if that is the key you have. Do not set both. |
 | `ATT_BASE_URL` | No | API base URL. Defaults to `https://api.allthetables.com`. |

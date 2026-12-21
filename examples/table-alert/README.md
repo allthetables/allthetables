@@ -9,7 +9,6 @@ It reports tables with a link to the booking system's own page, where you book.
 Requires Node 18 or later and the `allthetables` package (`npm install` in this folder).
 
 ```sh
-export ATT_PARTNER_ID="your-partner-uuid"
 export ATT_API_KEY="your-private-key"
 export VENUE_ID="venue-uuid"
 export DATE="2027-06-18"

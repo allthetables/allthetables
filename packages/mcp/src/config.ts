@@ -21,10 +21,8 @@ export interface Config {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const problems: string[] = [];
 
+  // ATT_PARTNER_ID is optional and no longer needed. It is sent as x-partner-id only when set.
   const partnerId = env.ATT_PARTNER_ID?.trim() || undefined;
-  if (!partnerId) {
-    problems.push("ATT_PARTNER_ID is not set.");
-  }
 
   const apiKey = env.ATT_API_KEY?.trim() || undefined;
   const publicKey = env.ATT_PUBLIC_KEY?.trim() || undefined;

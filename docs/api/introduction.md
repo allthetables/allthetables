@@ -31,7 +31,7 @@ The public API is exposed under one versioned prefix:
 /v1
 ```
 
-Use `x-public-key` from browsers and mobile apps, or `x-api-key` from your backend. Both key types call the same `/v1` endpoints; webhook management requires a private key. Every request also requires your `x-partner-id`. See [Authentication](/docs/authentication) for the full details.
+Use `x-public-key` from browsers and mobile apps, or `x-api-key` from your backend. Both key types call the same `/v1` endpoints; webhook management requires a private key. See [Authentication](/docs/authentication) for the full details.
 
 ## Pagination
 
@@ -49,14 +49,12 @@ The pattern for cursor pagination is always the same — request a page, then pa
 ```bash
 # Page 1
 curl -sG "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "limit=20"
 # → { "venues": [ … ], "offsetVenueId": "<id of the last venue>", "limit": 20 }
 
 # Page 2
 curl -sG "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "limit=20" \
   --data-urlencode "offsetVenueId=<id of the last venue>"
@@ -68,7 +66,7 @@ See the worked next-page examples on [Venues](/docs/venues#pagination).
 
 1. **Sign up** on the portal and create a project.
 2. **Get API keys** — issued per environment (`live` / `test`) and per type (`public` / `private`).
-3. **Authenticate** requests with `x-partner-id` plus a public or private key.
+3. **Authenticate** requests with a public or private key.
 4. **Build** — search venues, fetch availability.
 5. **Subscribe to webhooks** to receive events on your server.
 

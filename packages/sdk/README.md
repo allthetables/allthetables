@@ -16,7 +16,6 @@ Requires Node 18 or later. The package has no runtime dependencies.
 import { AllTheTables } from "allthetables";
 
 const client = new AllTheTables({
-  partnerId: process.env.ATT_PARTNER_ID!,
   apiKey: process.env.ATT_API_KEY!,
 });
 const { venues } = await client.venues.search({ query: "the ivy", limit: 1 });
@@ -31,7 +30,7 @@ for (const slot of result.slots) {
 }
 ```
 
-Use `apiKey` on a server. For browser or mobile code, pass `publicKey` instead. Pass exactly one of the two.
+Use `apiKey` on a server. For browser or mobile code, pass `publicKey` instead. Pass exactly one of the two. `partnerId` is optional and no longer needed.
 
 ## Methods
 
