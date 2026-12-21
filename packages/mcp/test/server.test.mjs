@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer } from "../dist/server.js";
+import { readFileSync } from "node:fs";
+import { createServer, SERVER_VERSION } from "../dist/server.js";
 import { loadConfig } from "../dist/config.js";
 
 test("in-process MCP client lists the six tools and gets a date-time result without config", async () => {
@@ -32,4 +33,9 @@ test("in-process MCP client lists the six tools and gets a date-time result with
 
   await client.close();
   await server.close();
+});
+
+test("the server reports the version in package.json", () => {
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(SERVER_VERSION, version);
 });
