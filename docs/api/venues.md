@@ -60,7 +60,6 @@ Returns a paginated list of venues. When `dateTime` and `covers` are provided, e
 
 ```bash
 curl -G "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "latitude=51.5074" \
   --data-urlencode "longitude=-0.1278" \
@@ -72,7 +71,6 @@ curl -G "https://api.allthetables.com/v1/venues" \
 ```bash
 # Top-rated restaurants within 20 km of central London, best first
 curl -G "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "lat=51.5074" \
   --data-urlencode "lng=-0.1278" \
@@ -85,14 +83,12 @@ curl -G "https://api.allthetables.com/v1/venues" \
 
 # Enrich one known venue by fuzzy name lookup
 curl -G "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "q=Maido" \
   --data-urlencode "limit=1"
 
 # Bars and lounges in a city (no coordinates needed), highly rated only
 curl -G "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "city=London" \
   --data-urlencode "category=bar,lounge" \
@@ -110,7 +106,6 @@ You can pass multiple lists at once — repeat the param (`listId=<a>&listId=<b>
 
 ```bash
 curl -G "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "listId=$ATT_LIST_ID" \
   --data-urlencode "dateTime=2027-06-18T19:00:00" \
@@ -162,7 +157,6 @@ Returns `{ "venue": VenueDto }` for the venue whose Google Places `place_id` mat
 
 ```bash
 curl "https://api.allthetables.com/v1/venues/by-google-place-id/ChIJN1t_tDeuEmsRUsoyG83frY4" \
-  -H "x-partner-id: $PARTNER_ID" \
   -H "x-api-key: $API_KEY"
 ```
 
@@ -283,7 +277,6 @@ When `query` is not set, page with the `offsetVenueId` cursor. When `query` is s
 ```bash
 # Page 1
 curl -sG "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "limit=20" \
   --data-urlencode "includeTotal=true"
@@ -291,14 +284,12 @@ curl -sG "https://api.allthetables.com/v1/venues" \
 
 # Page 2 — pass back the offsetVenueId from page 1
 curl -sG "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "limit=20" \
   --data-urlencode "offsetVenueId=5f2d…"
 
 # Full-text search pages numerically instead
 curl -sG "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "query=the ivy" \
   --data-urlencode "limit=20" \

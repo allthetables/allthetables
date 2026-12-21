@@ -8,7 +8,7 @@ This quickstart takes an agent from a new account to its first test-mode calls.
 
 Sign up at [allthetables.com/signup](https://allthetables.com/signup). It is free and needs no card. A person does this once; there is no sign-up endpoint for agents.
 
-Every account gets four keys: live and test, each as a public and a private key. Copy your partner ID and the **Test private key** from [API keys](/app/keys) in the dashboard.
+Every account gets four keys: live and test, each as a public and a private key. Copy the **Test private key** from [API keys](/app/keys) in the dashboard.
 
 For agent runtimes, start with the **test private key**. Test keys let you exercise availability.
 
@@ -20,7 +20,6 @@ For agent runtimes, start with the **test private key**. Test keys let you exerc
 
 ```bash
 export ATT_BASE="https://api.allthetables.com"
-export ATT_PARTNER_ID="3e4f1a2b-0000-0000-0000-abcdef123456"
 export ATT_API_KEY="11111111-1111-4111-8111-111111111111"   # the Test private key from the dashboard
 ```
 
@@ -33,7 +32,6 @@ Use `x-api-key` for private keys. If you are building a browser or mobile surfac
 ### `GET /v1/venues`
 ```bash
 curl -G "https://api.allthetables.com/v1/venues" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "query=soho" \
   --data-urlencode "limit=5"
@@ -46,7 +44,6 @@ Save the venue `id` from the result. This is the only restaurant identifier your
 ### `GET /v1/venues/:venueId/availability`
 ```bash
 curl -G "https://api.allthetables.com/v1/venues/$VENUE_ID/availability" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "dateTime=2027-06-18T19:30:00" \
   --data-urlencode "covers=2"
@@ -69,7 +66,6 @@ const baseUrl = "https://api.allthetables.com"
 
 const res = await fetch(`${baseUrl}/v1/venues?query=soho&limit=5`, {
   headers: {
-    "x-partner-id": "3e4f1a2b-0000-0000-0000-abcdef123456",
     "x-api-key": process.env.ATT_API_KEY!,
   },
 })

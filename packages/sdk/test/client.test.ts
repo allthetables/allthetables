@@ -49,8 +49,14 @@ describe("keys and headers", () => {
     );
   });
 
-  test("throws when partnerId is missing", () => {
-    assert.throws(() => new AllTheTables({ partnerId: "", apiKey: PRIVATE_KEY }), /partnerId is required/);
+  test("sends no x-partner-id header when partnerId is not given", async () => {
+    const stub = stubFetch(() => json({ venue: { id: VENUE, name: "AnyTable House", category: "restaurant" } }));
+    const client = new AllTheTables({ apiKey: PRIVATE_KEY, fetch: stub.fetch });
+    await client.venues.get(VENUE);
+
+    const headers = headersOf(stub.calls[0].init);
+    assert.equal(headers["x-api-key"], PRIVATE_KEY);
+    assert.equal("x-partner-id" in headers, false);
   });
 
   test("defaults to the production base URL and strips trailing slashes from a custom one", async () => {

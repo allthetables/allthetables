@@ -83,7 +83,6 @@ Venues are then hydrated from the database, re-ranked by relevance Ã— distance Ã
 
 ```bash
 curl -X POST "https://api.allthetables.com/v1/ask" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "query": "enoki mushrooms with a dark lit vibe", "location": "London", "limit": 5 }'
@@ -93,7 +92,6 @@ curl -X POST "https://api.allthetables.com/v1/ask" \
 
 ```bash
 curl -X POST "https://api.allthetables.com/v1/ask" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -109,7 +107,6 @@ curl -X POST "https://api.allthetables.com/v1/ask" \
 
 ```bash
 curl -X POST "https://api.allthetables.com/v1/ask" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "query": "best ramen in london", "summary": true, "limit": 3 }'
@@ -140,7 +137,6 @@ With `availability=true`, the `venues` event can contain more candidates than `l
 const response = await fetch("https://api.allthetables.com/v1/ask/stream", {
   method: "POST",
   headers: {
-    "x-partner-id": "3e4f1a2b-0000-0000-0000-abcdef123456",
     "x-api-key": ATT_API_KEY,
     "content-type": "application/json",
     accept: "text/event-stream",

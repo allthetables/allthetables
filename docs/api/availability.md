@@ -138,7 +138,6 @@ One provider full, another not answering:
 
 ```bash
 curl -G "https://api.allthetables.com/v1/venues/$VENUE_ID/availability" \
-  -H "x-partner-id: 3e4f1a2b-0000-0000-0000-abcdef123456" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "dateTime=2027-06-18T19:30:00" \
   --data-urlencode "covers=2"

@@ -23,10 +23,9 @@ Every command below is paste-able as-is: it checks availability at **AnyTable Ho
 
 ## 1. Set your credentials
 
-Every request sends your partner ID plus one key. Keys are UUIDs — use a public key in client-side code and a private key on your server. The environment (test vs live) is determined by which key you send, so grab the **Test private key** from the portal while you build.
+Every request sends one key. Keys are UUIDs — use a public key in client-side code and a private key on your server. The environment (test vs live) is determined by which key you send, so grab the **Test private key** from the portal while you build.
 
 ```bash
-export ATT_PARTNER_ID="3e4f1a2b-0000-0000-0000-abcdef123456"
 export ATT_API_KEY="11111111-1111-4111-8111-111111111111"   # your Test private key from the portal
 export ATT_BASE="https://api.allthetables.com"
 ```
@@ -44,7 +43,6 @@ When you're ready for real venues, search the catalogue and keep the `id` — it
 
 ```bash
 export VENUE_ID=$(curl -sG "$ATT_BASE/v1/venues" \
-  -H "x-partner-id: $ATT_PARTNER_ID" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "query=the ivy" \
   --data-urlencode "limit=5" | jq -r '.venues[0].id')
@@ -72,7 +70,6 @@ Fetch slots for a date and party size, and capture one slot:
 
 ```bash
 export SLOT=$(curl -sG "$ATT_BASE/v1/venues/$VENUE_ID/availability" \
-  -H "x-partner-id: $ATT_PARTNER_ID" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "dateTime=2027-06-18T19:00:00" \
   --data-urlencode "covers=2" | jq -c '.slots[0]')

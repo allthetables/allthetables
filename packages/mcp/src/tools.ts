@@ -336,7 +336,7 @@ function requireSettings(context: ToolContext): ApiSettings {
 
 /** Builds the API settings from config, or null when the config is incomplete. */
 export function settingsFromConfig(config: Config, fetchImpl: typeof fetch = globalThis.fetch): ApiSettings | undefined {
-  if (config.problems.length > 0 || !config.partnerId || !config.key) return undefined;
+  if (config.problems.length > 0 || !config.key) return undefined;
   return {
     baseUrl: config.baseUrl,
     partnerId: config.partnerId,

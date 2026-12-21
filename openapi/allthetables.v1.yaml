@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: allthetables API
-  version: "1.0.0"
-  description: "The allthetables API gives read access to the venue catalogue, live table availability per venue, and natural-language venue discovery. Every request is authenticated with a partner id and one API key, and the key selects the test or live environment. Venue search and list calls are free; venue detail, availability and ask calls use credits."
+  version: "1.1.0"
+  description: "The allthetables API gives read access to the venue catalogue, live table availability per venue, and natural-language venue discovery. Every request is authenticated with one API key, and the key selects the test or live environment. Venue search and list calls are free; venue detail, availability and ask calls use credits."
   contact:
     url: https://allthetables.com
   termsOfService: https://allthetables.com/terms
@@ -14,10 +14,8 @@ servers:
     description: Production
 
 security:
-  - partnerId: []
-    privateKey: []
-  - partnerId: []
-    publicKey: []
+  - privateKey: []
+  - publicKey: []
 
 tags:
   - name: Venues
@@ -474,21 +472,16 @@ paths:
 
 components:
   securitySchemes:
-    partnerId:
-      type: apiKey
-      in: header
-      name: x-partner-id
-      description: "Partner UUID issued with the account. Always required."
     privateKey:
       type: apiKey
       in: header
       name: x-api-key
-      description: "Private API key. Server use only. Send together with x-partner-id."
+      description: "Private API key. Server use only."
     publicKey:
       type: apiKey
       in: header
       name: x-public-key
-      description: "Public API key. Safe for browser and mobile code. Send together with x-partner-id."
+      description: "Public API key. Safe for browser and mobile code."
 
   parameters:
     VenueId:
@@ -512,7 +505,7 @@ components:
             status: 400
             message: "dateTime is required."
     Unauthorized:
-      description: "Unauthorised. The partner id or key is missing, does not match the header type, or has been disabled."
+      description: "Unauthorised. The key is missing, does not match the header type, or has been disabled."
       content:
         application/json:
           schema:

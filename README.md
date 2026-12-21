@@ -14,7 +14,6 @@ Booking systems it reads: OpenTable, Resy, SevenRooms, Tock, TheFork, Zenchef, R
 
 ```bash
 curl -G "https://api.allthetables.com/v1/venues/$VENUE_ID/availability" \
-  -H "x-partner-id: $ATT_PARTNER_ID" \
   -H "x-api-key: $ATT_API_KEY" \
   --data-urlencode "dateTime=2027-01-06T19:00:00" \
   --data-urlencode "covers=2"
@@ -64,7 +63,6 @@ npm install allthetables
 import { AllTheTables } from "allthetables";
 
 const client = new AllTheTables({
-  partnerId: process.env.ATT_PARTNER_ID!,
   apiKey: process.env.ATT_API_KEY!,
 });
 
@@ -85,7 +83,6 @@ Run it locally over stdio:
 
 ```bash
 claude mcp add allthetables \
-  --env ATT_PARTNER_ID=your-partner-id \
   --env ATT_API_KEY=your-api-key \
   -- npx -y allthetables-mcp
 ```
@@ -94,7 +91,6 @@ Or connect to the hosted server, with the same keys as headers:
 
 ```bash
 claude mcp add --transport http allthetables https://api.allthetables.com/mcp \
-  --header "x-partner-id: your-partner-id" \
   --header "x-api-key: your-api-key"
 ```
 
@@ -117,7 +113,7 @@ Every slot comes back with a link to the booking system's own page, where the gu
 
 ```bash
 cd examples/table-alert && npm install
-ATT_PARTNER_ID=... ATT_API_KEY=... \
+ATT_API_KEY=... \
 VENUE_ID=1502d3b5-1feb-4f60-ad03-88741b0f156d DATE=2027-01-06 PARTY_SIZE=2 \
 NOTIFY_URL=https://ntfy.sh/your-topic \
 node alert.mjs

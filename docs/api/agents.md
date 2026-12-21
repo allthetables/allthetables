@@ -16,7 +16,7 @@ AllTheTables is built for apps, websites and AI agents that need restaurant disc
 
 | Surface | Best for | Notes |
 |---|---|---|
-| REST API | Production agent runtimes and backend services | Use `x-partner-id` with a private API key. |
+| REST API | Production agent runtimes and backend services | Use a private API key. |
 | `llms.txt` | Coding agents building against the API | Copy or fetch the docs as Markdown for agent context. |
 
 The REST API is the canonical surface. Everything an agent does maps to the venue, availabilityconcepts documented in [Venues](/docs/venues), [Availability](/docs/availability).
@@ -26,7 +26,7 @@ The REST API is the canonical surface. Everything an agent does maps to the venu
 An agent uses a normal AllTheTables account and the same keys as any other integration. There is no sign-up endpoint for agents: a person creates the account once, and the agent runtime holds the keys.
 
 1. Sign up at [allthetables.com/signup](https://allthetables.com/signup). It is free and needs no card.
-2. Copy your partner ID and the **Test private key** from [API keys](/app/keys) in the dashboard.
+2. Copy the **Test private key** from [API keys](/app/keys) in the dashboard.
 3. Put both in the agent runtime's secret store.
 
 See the [Agent quickstart](/docs/agent-quickstart) for the first calls. Use the test private key for server-side agent development. Switch to a live private key only when you are ready to spend live credits.
@@ -37,7 +37,7 @@ See the [Agent quickstart](/docs/agent-quickstart) for the first calls. Use the 
 
 ```text
 Agent runtime
-  -> stores partnerId + private test key securely
+  -> stores the private test key securely
   -> calls /v1 endpoints
   -> handles tool output and user confirmation
   -> receives events through your webhook endpoint

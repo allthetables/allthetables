@@ -381,8 +381,8 @@ export class AllTheTablesError extends Error {
 // ---------------------------------------------------------------------------
 
 export interface AllTheTablesOptions {
-  /** Partner UUID, sent as x-partner-id. */
-  partnerId: string;
+  /** Optional. No longer needed; sent as x-partner-id only if given. */
+  partnerId?: string;
   /** Private key, sent as x-api-key. Server-side only. */
   apiKey?: string;
   /** Public key, sent as x-public-key. Safe for browser and mobile code. */
@@ -450,7 +450,7 @@ function parseRetryAfter(value: string | null): number | undefined {
 }
 
 class Transport {
-  private readonly partnerId: string;
+  private readonly partnerId: string | undefined;
   private readonly keyHeaderName: "x-api-key" | "x-public-key";
   private readonly keyValue: string;
   private readonly baseUrl: string;
@@ -458,9 +458,6 @@ class Transport {
   private readonly timeoutMs: number;
 
   constructor(options: AllTheTablesOptions) {
-    if (typeof options.partnerId !== "string" || options.partnerId.trim() === "") {
-      throw new Error("AllTheTables: partnerId is required.");
-    }
     const hasApiKey = typeof options.apiKey === "string" && options.apiKey !== "";
     const hasPublicKey = typeof options.publicKey === "string" && options.publicKey !== "";
     if (hasApiKey && hasPublicKey) {
@@ -472,7 +469,8 @@ class Transport {
       throw new Error("AllTheTables: an apiKey or a publicKey is required.");
     }
 
-    this.partnerId = options.partnerId;
+    const partnerId = typeof options.partnerId === "string" ? options.partnerId.trim() : "";
+    this.partnerId = partnerId === "" ? undefined : partnerId;
     if (hasApiKey) {
       this.keyHeaderName = "x-api-key";
       this.keyValue = options.apiKey as string;
@@ -494,9 +492,11 @@ class Transport {
     const url = `${this.baseUrl}${path}${query ? `?${query}` : ""}`;
     const headers: Record<string, string> = {
       accept: "application/json",
-      "x-partner-id": this.partnerId,
       [this.keyHeaderName]: this.keyValue,
     };
+    if (this.partnerId !== undefined) {
+      headers["x-partner-id"] = this.partnerId;
+    }
     const init: RequestInit = { method, headers };
     if (body !== undefined) {
       headers["content-type"] = "application/json";
