@@ -2,7 +2,7 @@
 
 Venue data and live availability across every major provider, behind one key.
 
-The AllTheTables API is the restaurant API: a single REST surface for **venue data, real-time availability** across every major reservation provider — OpenTable, Resy, SevenRooms, Tock, TheFork, Zenchef, ResDiary, TableCheck, DesignMyNight and more. You integrate once with us, and we handle the rest.
+The AllTheTables API is the restaurant API: a single REST surface for **venue data, real-time availability** across every major reservation provider — OpenTable, Resy, SevenRooms, Tock, TheFork, Zenchef, ResDiary, TableCheck, DesignMyNight, Tabelog, Hot Pepper, Now Book It and more. You integrate once with us, and we handle the rest.
 
 The API is organized around REST. It has predictable, resource-oriented URLs, accepts JSON-encoded request bodies, returns JSON-encoded responses, and uses standard HTTP response codes, authentication and verbs.
 
