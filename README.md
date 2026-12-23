@@ -2,7 +2,7 @@
 
 One API for restaurant data and live table availability across 11 booking systems.
 
-Every restaurant keeps its tables in a different booking system, and some use three at once. allthetables asks all of them: search over 600,000 restaurants in 172 countries, pick one, and get its live tables for a date and party size. The JSON is the same shape whichever system the restaurant uses.
+Every restaurant keeps its tables in a different booking system, and some use three at once. allthetables asks all of them: search over 700,000 restaurants in 172 countries, pick one, and get its live tables for a date and party size. The JSON is the same shape whichever system the restaurant uses.
 
 Booking systems it reads: OpenTable, Resy, SevenRooms, Tock, TheFork, Zenchef, ResDiary, TableCheck, DesignMyNight, TableOnline, Tripadvisor, Tabelog, Hot Pepper, Now Book It.
 
