@@ -15,23 +15,23 @@ Returns a paginated list of venues. When `dateTime` and `covers` are provided, e
 
 | Parameter | Type | Description |
 |---|---|---|
-| `query` | `string` | Full-text search term (Algolia). Cannot be combined with `offsetVenueId`, `listId` or `q`. |
+| `query` | `string` | Search by restaurant name. End it with the town (`Sirrah New York`), send `town`, or send `latitude` / `longitude`, and the right branch comes first. Cannot be combined with `offsetVenueId`, `listId` or `q`. |
 | `q` | `string` | Fuzzy name search performed in the database (trigram similarity) — ideal for enriching a known venue by lookup (`q=Maido&limit=1`). Unlike `query`, it composes with every other filter (`category`, `radius`, `ratingMin`, …). Results are ordered by name similarity unless `sort` is set. Cannot be combined with `query`; page with `offset`, not `offsetVenueId`. |
 | `listId` | `string \| string[]` | Restrict results to the venues saved in one or more of your [venue lists](#venue-lists). Pass repeated params (`listId=a&listId=b`) or a comma-separated value; results are the union of all lists (deduped). Cannot be combined with `query`. With `dateTime` + `covers`, every venue is returned with its `availableSlots`. |
 | `lat` / `lng` | `number` | Aliases for `latitude` / `longitude`. |
-| `latitude` / `longitude` | `number` | Geo-ranking and distance. Must be supplied together. Without `radius` or `sort`, results are ordered nearest-first. |
+| `latitude` / `longitude` | `number` | Geo-ranking and distance. Must be supplied together. Results are ordered nearest first unless `sort` or a name search says otherwise. |
 | `radius` | `number` (km) | With `lat`/`lng`: only venues within `radius` km of the point are returned. Feed a city centroid for the most robust location filter (`lat=51.5074&lng=-0.1278&radius=15`). |
 | `city` | `string` | Case-insensitive partial match against the venue's town or canonical city. Fallback location filter when you have no coordinates. |
 | `category` | `string` (CSV) | Filter by venue type. One or more (comma-separated) of: `restaurant`, `bar`, `lounge`, `nightclub`, `members_club`, `wellness`. |
-| `sort` | `"rating" \| "reviews" \| "priceBand" \| "distance"` | Sort key. `distance` requires `lat`/`lng`. See [Pagination](#pagination) for how cursors behave under `sort`. |
-| `order` | `"asc" \| "desc"` | Sort direction for `sort`. Defaults to `desc` (`asc` for `sort=distance`). |
+| `sort` | `"rating" \| "reviews" \| "priceBand" \| "distance" \| "best" \| "name" \| "availability"` | Sort key. Without it the order follows the request: see [Order](#order). `distance` requires `lat`/`lng`; `availability` requires `dateTime` and `covers`. |
+| `order` | `"asc" \| "desc"` | Sort direction for `sort`. Defaults to `desc` (`asc` for `distance` and `name`). Not used by `availability`. |
 | `limit` | `number` | Number of results. Default `20`. |
 | `offset` | `number` | Numeric offset paging. Works with `query`, `q` and `sort`. |
 | `offsetVenueId` | `string` | Cursor — ID of the last venue in the previous page. Under `sort` this becomes a compound cursor (sort value + id), so it stays correct across pages. |
-| `orderBy` | `"best" \| "name" \| "createdAt"` | Sort order. Default `"best"`: best known restaurants first. Ignored when `sort` is set. |
+| `orderBy` | `"best" \| "name" \| "createdAt"` | Older form of `sort`. Ignored when `sort` is set. |
 | `covers` | `number` | Party size. Required to receive `availableSlots`. |
 | `dateTime` | `string` (ISO 8601) | Datetime to check availability for. Required to receive `availableSlots`. |
-| `availableSlotsOnly` | `boolean` | With `dateTime` + `covers`, excludes venues with no availability. |
+| `availableSlotsOnly` | `boolean` | With `dateTime` + `covers`, returns only venues with a free table, looking down the results until the page is full. |
 | `cuisineFilterIds` | `string[]` | Filter by cuisine filter IDs. |
 | `minRating` | `number` | Minimum evaluation score (0–10). |
 | `ratingMin` | `number` | Only venues with `evaluation.reviews.average >= ratingMin` (0–10). Alias of `minReviewAverage`. |
@@ -65,6 +65,22 @@ curl -G "https://api.allthetables.com/v1/venues" \
   --data-urlencode "longitude=-0.1278" \
   --data-urlencode "limit=20"
 ```
+
+### Order
+
+Without `sort`, results are ordered by what you ask for:
+
+| Your request has | Order |
+|---|---|
+| `query` or `q` | Closest name first |
+| `listId` | The order of your list |
+| `dateTime` and `covers` | Free tables first, then nearest, or best known without a point |
+| `latitude` / `longitude` | Nearest first |
+| None of these | Best known restaurants first |
+
+The first row that matches applies. `sort=availability` puts free tables first in a name search or a list too.
+
+With `dateTime` and `covers` we look past the first page of venues to find free tables. A search checks up to five venues for each one you ask for, 100 at most, so a page of `availableSlotsOnly=true` can come back short, or empty, with `hasMore: true`. Carry on with the `offsetVenueId` in the response. You pay for the venues returned, not for the ones we checked. An empty page costs the same as one venue.
 
 **Discovery recipes**
 
@@ -120,7 +136,7 @@ curl -G "https://api.allthetables.com/v1/venues" \
 ### `GET /v1/venues/stream`
 Accepts the same query parameters as the list endpoint, but streams results progressively and checks availability in parallel. Useful for snappy search UIs.
 
-Each message is an SSE event. Event types: `venues` (batches of records), `venue_availability` (per-venue slot results), `done` (final summary with `hasMore` and the next `offset`), and `error`.
+Each message is an SSE event. Event types: `venues` (batches of records), `venue_availability` (per-venue slot results), `done` (final summary with `hasMore`, the next `offset` and, with `dateTime` and `covers`, `order`: the venue ids in the order to show them), and `error`.
 
 ```js
 const params = new URLSearchParams({
@@ -142,7 +158,10 @@ es.addEventListener("venue_availability", (e) => {
   const { venueId, availableSlots } = JSON.parse(e.data)
 })
 
-es.addEventListener("done", () => es.close())
+es.addEventListener("done", (e) => {
+  const { order } = JSON.parse(e.data) // venue ids, free tables first
+  es.close()
+})
 ```
 
 ## Get a single venue
@@ -270,7 +289,7 @@ Prefer the `googlePlaceId` list filter (`GET /v1/venues?googlePlaceId=…`) when
 
 ## Pagination
 
-When `query` is not set, page with the `offsetVenueId` cursor. When `query` is set, results come from Algolia — page with the numeric `offset`. Add `includeTotal=true` (DB path) to receive `total` and `hasMore`. See [Pagination](/docs/introduction#pagination) for the overview.
+When `query` is not set, page with the `offsetVenueId` cursor. When `query` is set, page with the numeric `offset`. Add `includeTotal=true` to receive `total` and `hasMore`. See [Pagination](/docs/introduction#pagination) for the overview.
 
 **Pagination under `sort`.** A plain id cursor breaks once results are re-ordered, so when `sort` is set the `offsetVenueId` cursor automatically becomes a compound cursor (the cursor venue's sort value + its id): keep passing back the `offsetVenueId` from the previous page exactly as before and pages stay correct and duplicate-free. Numeric `offset` paging also works under `sort` if you prefer it. `q` (fuzzy name search) pages with `offset` only.
 

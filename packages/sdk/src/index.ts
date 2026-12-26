@@ -187,7 +187,12 @@ export interface VenueSearchParams {
   city?: string;
   /** One or more venue categories. Sent comma-separated, as the API documents. */
   category?: VenueCategory | VenueCategory[];
-  sort?: "rating" | "reviews" | "priceBand" | "distance";
+  /**
+   * Without it the order follows the request, with free tables first when
+   * dateTime and covers are set. "distance" needs lat and lng, "availability"
+   * needs dateTime and covers.
+   */
+  sort?: "rating" | "reviews" | "priceBand" | "distance" | "best" | "name" | "availability";
   order?: "asc" | "desc";
   /** Default 20. */
   limit?: number;
@@ -200,6 +205,7 @@ export interface VenueSearchParams {
   covers?: number;
   /** Required to receive availableSlots. A Date is formatted as local wall-clock time. */
   dateTime?: string | Date;
+  /** Only venues with a free table. Can return a short page with hasMore true. */
   availableSlotsOnly?: boolean;
   cuisineFilterIds?: string[];
   /** Minimum evaluation score, 0 to 10. */

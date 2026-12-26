@@ -49,7 +49,7 @@ const TIME = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "must be HH:MM (24 ho
 const VENUE_ID = z.string().min(1, "venueId is required");
 const PARTY_SIZE = z.number().int().min(1);
 const CATEGORIES = ["restaurant", "bar", "lounge", "nightclub", "members_club", "wellness"] as const;
-const SORTS = ["rating", "reviews", "priceBand", "distance"] as const;
+const SORTS = ["rating", "reviews", "priceBand", "distance", "best", "name"] as const;
 const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
 
 export const DEFAULT_TIME = "19:00";
