@@ -36,7 +36,7 @@ paths:
         - name: query
           in: query
           required: false
-          description: "Full-text search term (Algolia). Cannot be combined with offsetVenueId or q. Page with offset."
+          description: "Search by restaurant name. Cannot be combined with offsetVenueId or q. Page with offset."
           schema:
             type: string
         - name: q
@@ -61,7 +61,7 @@ paths:
         - name: latitude
           in: query
           required: false
-          description: "Latitude for geo ranking and distance. Must be supplied together with longitude. Without radius or sort, results are ordered nearest first."
+          description: "Latitude for geo ranking and distance. Must be supplied together with longitude. Results are ordered nearest first unless sort or a name search says otherwise."
           schema:
             type: number
         - name: longitude
@@ -92,14 +92,14 @@ paths:
         - name: sort
           in: query
           required: false
-          description: "Sort key. distance requires lat and lng."
+          description: "Sort key. distance requires lat and lng; availability requires dateTime and covers. Without sort: closest name first with query or q, the order of the list with listId, free tables first with dateTime and covers, nearest first with a point, otherwise best known restaurants first."
           schema:
             type: string
-            enum: [rating, reviews, priceBand, distance]
+            enum: [rating, reviews, priceBand, distance, best, name, availability]
         - name: order
           in: query
           required: false
-          description: "Sort direction for sort. Defaults to desc, or asc for sort=distance."
+          description: "Sort direction for sort. Defaults to desc, or asc for distance and name. Not used by availability."
           schema:
             type: string
             enum: [asc, desc]
@@ -127,7 +127,7 @@ paths:
         - name: orderBy
           in: query
           required: false
-          description: "Sort order. Defaults to best: best known restaurants first. Ignored when sort is set."
+          description: "Older form of sort. Ignored when sort is set."
           schema:
             type: string
             enum: [best, name, createdAt]
@@ -148,7 +148,7 @@ paths:
         - name: availableSlotsOnly
           in: query
           required: false
-          description: "With dateTime and covers, excludes venues that have no availability."
+          description: "With dateTime and covers, returns only venues with a free table, looking down the results until the page is full. A page can come back short, or empty, with hasMore true: carry on with offsetVenueId."
           schema:
             type: boolean
         - name: cuisineFilterIds
