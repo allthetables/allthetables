@@ -195,7 +195,7 @@ export interface VenueSearchParams {
   /** Cursor: id of the last venue in the previous page. */
   offsetVenueId?: string;
   /** Legacy sort order. Ignored when sort is set. */
-  orderBy?: "name" | "createdAt";
+  orderBy?: "best" | "name" | "createdAt";
   /** Party size. Required to receive availableSlots. */
   covers?: number;
   /** Required to receive availableSlots. A Date is formatted as local wall-clock time. */
