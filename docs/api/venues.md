@@ -28,7 +28,7 @@ Returns a paginated list of venues. When `dateTime` and `covers` are provided, e
 | `limit` | `number` | Number of results. Default `20`. |
 | `offset` | `number` | Numeric offset paging. Works with `query`, `q` and `sort`. |
 | `offsetVenueId` | `string` | Cursor — ID of the last venue in the previous page. Under `sort` this becomes a compound cursor (sort value + id), so it stays correct across pages. |
-| `orderBy` | `"name" \| "createdAt"` | Legacy sort order. Default `"name"`. Ignored when `sort` is set. |
+| `orderBy` | `"best" \| "name" \| "createdAt"` | Sort order. Default `"best"`: best known restaurants first. Ignored when `sort` is set. |
 | `covers` | `number` | Party size. Required to receive `availableSlots`. |
 | `dateTime` | `string` (ISO 8601) | Datetime to check availability for. Required to receive `availableSlots`. |
 | `availableSlotsOnly` | `boolean` | With `dateTime` + `covers`, excludes venues with no availability. |

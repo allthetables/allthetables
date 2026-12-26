@@ -127,10 +127,10 @@ paths:
         - name: orderBy
           in: query
           required: false
-          description: "Legacy sort order. Defaults to name. Ignored when sort is set."
+          description: "Sort order. Defaults to best: best known restaurants first. Ignored when sort is set."
           schema:
             type: string
-            enum: [name, createdAt]
+            enum: [best, name, createdAt]
         - name: covers
           in: query
           required: false
