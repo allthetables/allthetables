@@ -106,7 +106,7 @@ export interface VenueMenuItem {
 export interface VenueMenu {
   /** "json" has the menu in `data`. The others are a link in `url`. */
   type: "json" | "url" | "image" | "file" | (string & {});
-  /** The API sends null when there is no link. On "json", the page the menu was read from. */
+  /** The API sends null when there is no link. On "json", the page, file or photo the menu was read from. */
   url?: string;
   /** The menu itself on "json". On "url" and "file", its name and description when known. */
   data?: VenueMenuItem | null;
@@ -182,8 +182,15 @@ export interface Venue {
   facilities?: { internal: string; display: string }[];
   /** Only populated by the single-venue endpoints. */
   reviews?: VenueReview[];
-  /** Only populated by the single-venue endpoints. */
+  /** Populated by `venues.get`. */
   menus?: VenueMenu[];
+  /**
+   * Whether we have the venue's dishes. Single-venue endpoints only.
+   * "ready": `venues.get` returns them in `menus`. "reading": we are reading the
+   * menu now, so ask again in a few minutes. "none": we found no menu, or are
+   * not looking for one.
+   */
+  menuStatus?: "ready" | "reading" | "none";
   /** Present when availability was requested in the search. */
   availableSlots?: Slot[];
   /** Metres. Present when latitude and longitude were given. */

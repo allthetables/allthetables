@@ -269,6 +269,7 @@ Prefer the `googlePlaceId` list filter (`GET /v1/venues?googlePlaceId=…`) when
     reviewDate?: string
   }[]
   menus?: VenueMenu[]                  // dishes and prices, or a link: see Menus
+  menuStatus?: "ready" | "reading" | "none"   // on the single-venue endpoints: see Menu status
   availableSlots?: BookingTimeSlot[]   // present when availability was requested
   distanceFrom?: number                // metres, present when lat/lng were provided
   externalIds?: {                      // third-party reference ids, present only when known
@@ -281,7 +282,7 @@ Prefer the `googlePlaceId` list filter (`GET /v1/venues?googlePlaceId=…`) when
 
 > **Note:** To protect our dataset, only opaque provider **type** keys (e.g. `"openTable"`) are exposed — never external provider IDs, slugs, or deep links. You build entirely on our `id` and content.
 
-> **Note:** `reviews`, `menus`, `facilities` and the descriptive attributes (`dressCode`, `paymentOptions`, `parkingInfo`, `parkingDetails`, `publicTransit`, `accessibilityDetails`) are only populated on the single-venue endpoints (`GET /v1/venues/:venueId` and `GET /v1/venues/by-google-place-id/:placeId`). On list/search responses they are omitted or returned as empty arrays — fetch the venue by id to get its full profile.
+> **Note:** `reviews`, `menus`, `facilities` and the descriptive attributes (`dressCode`, `paymentOptions`, `parkingInfo`, `parkingDetails`, `publicTransit`, `accessibilityDetails`) are populated on `GET /v1/venues/:venueId`. On other responses they can be omitted or returned as empty arrays — fetch the venue by its `id` to get its full profile.
 
 ### Accolades (`featuredIn`)
 
@@ -289,11 +290,11 @@ Prefer the `googlePlaceId` list filter (`GET /v1/venues?googlePlaceId=…`) when
 
 ## Menus
 
-`menus` on the single-venue endpoints lists the venue's menus. Each one has a `type`:
+`GET /v1/venues/:venueId` returns the venue's `menus`. Each one has a `type`:
 
 | `type` | What you get |
 |---|---|
-| `json` | The menu itself, in `data`. `url` is the page it was read from, when there is one. |
+| `json` | The menu itself, in `data`. `url` is the page, file or photo it was read from, when there is one. |
 | `url` | A link to the restaurant's menu page. |
 | `image` | A link to a photo of the menu. |
 | `file` | A link to a file, such as a PDF. |
@@ -329,9 +330,12 @@ type VenueMenuItem = {
 
 A set menu or offer can be a `menu` with no `children`: its `name`, `description` and `price` are all of it.
 
+Some menus are read from a photo on Google Maps. The `description` of the `menu` then says when it was taken, such as "From a photo taken in November 2025".
+
 ```json
 {
   "currencyCode": "GBP",
+  "menuStatus": "ready",
   "menus": [
     {
       "type": "json",
@@ -396,6 +400,20 @@ The currency is the menu's `currency`. If it has none, use the venue's `currency
 | All others | 100 |
 
 `null`, or no `price`, means there is no printed price to show. It does not mean free. On a `menu`, `0` means the same.
+
+### Menu status
+
+`menuStatus` says whether we have the venue's dishes. It is on the single-venue endpoints, not on lists or searches.
+
+| `menuStatus` | What it means |
+|---|---|
+| `ready` | We have them. `GET /v1/venues/:venueId` returns them in `menus`. |
+| `reading` | We are reading the menu now, which usually takes under a minute. Ask again in a few minutes. |
+| `none` | We looked and found no menu, or are not looking for one. |
+
+If we have never looked for a venue's menu, a live key asking for that venue or its availability starts the read. A test key returns the status and starts nothing.
+
+`menus` can hold links, or offers without dishes, whatever the status.
 
 ## Pagination
 

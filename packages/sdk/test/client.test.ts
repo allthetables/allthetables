@@ -132,10 +132,11 @@ describe("query serialisation", () => {
       },
     };
     const stub = stubFetch(() =>
-      json({ venue: { id: VENUE, name: "AnyTable House", category: "restaurant", menus: [menu] } }),
+      json({ venue: { id: VENUE, name: "AnyTable House", category: "restaurant", menuStatus: "ready", menus: [menu] } }),
     );
     const client = new AllTheTables({ apiKey: "secret", fetch: stub.fetch });
-    const { menus } = await client.venues.get(VENUE);
+    const { menus, menuStatus } = await client.venues.get(VENUE);
+    assert.equal(menuStatus, "ready");
     const data = menus?.[0]?.data;
     assert.equal(data?.currency, "GBP");
     assert.deepEqual(

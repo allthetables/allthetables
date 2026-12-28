@@ -860,9 +860,13 @@ components:
                 format: date
         menus:
           type: array
-          description: "Single-venue endpoints only."
+          description: "Populated on GET /v1/venues/{venueId}. Other responses can leave it empty."
           items:
             $ref: "#/components/schemas/VenueMenu"
+        menuStatus:
+          type: string
+          enum: [ready, reading, none]
+          description: "Whether we have the venue's dishes. Single-venue endpoints only. ready: GET /v1/venues/{venueId} returns them in menus. reading: we are reading the menu now, so ask again in a few minutes. none: we found no menu, or are not looking for one. If we have never looked for the venue's menu, a live key asking for the venue or its availability starts the read. A test key starts nothing."
         availableSlots:
           type: array
           description: "Present when availability was requested with dateTime and covers."
@@ -894,7 +898,7 @@ components:
           description: "json has the menu in data. The others are a link in url: to the restaurant's menu page, to a photo, or to a file such as a PDF."
         url:
           type: [string, "null"]
-          description: "The link. On a json menu, the page it was read from, when there is one."
+          description: "The link. On a json menu, the page, file or photo it was read from, when there is one."
         data:
           description: "The menu itself on a json menu. On url and file menus, its name and description when known."
           oneOf:
