@@ -4,7 +4,7 @@ Search and read the venue catalogue: content, menus, reviews and providers.
 
 Venue objects represent a venue in AllTheTables — a restaurant, bar, lounge, nightclub, members' club or wellness space (see the `category` field). We have already indexed every bookable venue and normalized its content, so to find the venue record here. Each venue exposes a single internal UUID (`id`) — the only identifier you ever need.
 
-Menus and reviews are embedded in the venue object rather than served from separate endpoints.
+[Menus](#menus) and reviews are embedded in the venue object rather than served from separate endpoints.
 
 ## List / search venues
 
@@ -268,7 +268,7 @@ Prefer the `googlePlaceId` list filter (`GET /v1/venues?googlePlaceId=…`) when
     score?: number
     reviewDate?: string
   }[]
-  menus?: { type: string; url?: string }[]
+  menus?: VenueMenu[]                  // dishes and prices, or a link: see Menus
   availableSlots?: BookingTimeSlot[]   // present when availability was requested
   distanceFrom?: number                // metres, present when lat/lng were provided
   externalIds?: {                      // third-party reference ids, present only when known
@@ -286,6 +286,116 @@ Prefer the `googlePlaceId` list filter (`GET /v1/venues?googlePlaceId=…`) when
 ### Accolades (`featuredIn`)
 
 `featuredIn` surfaces the awards and curated lists a venue belongs to. This includes Michelin accolades — `michelin_guide`, `michelin_bib_gourmand`, `michelin_one_star`, `michelin_two_star`, `michelin_three_star`, `michelin_green_star` — as well as other lists (e.g. OpenTable, TripAdvisor, The Fork). Use `name` to match programmatically and `display` / `shortDisplay` / `svgIcon` to render a badge. Filter the venue list to specific accolades with the `featuredIn` query parameter.
+
+## Menus
+
+`menus` on the single-venue endpoints lists the venue's menus. Each one has a `type`:
+
+| `type` | What you get |
+|---|---|
+| `json` | The menu itself, in `data`. `url` is the page it was read from, when there is one. |
+| `url` | A link to the restaurant's menu page. |
+| `image` | A link to a photo of the menu. |
+| `file` | A link to a file, such as a PDF. |
+
+`url` and `file` menus can also have a `name` and `description` in `data`.
+
+```typescript
+type VenueMenu = {
+  type: "json" | "url" | "image" | "file"
+  url?: string | null
+  data?: VenueMenuItem | null
+}
+
+type VenueMenuItem = {
+  type: "menu" | "section" | "product" | "option"
+  name: string
+  description?: string | null      // can contain HTML
+  price?: number | null            // in minor units: 1850 is £18.50
+  currency?: string | null         // ISO 4217, on the menu when known
+  children?: VenueMenuItem[]
+  id?: string | null
+}
+```
+
+`data` is a tree. Each level is in the `children` of the one above:
+
+| `type` | What it is | `price` |
+|---|---|---|
+| `menu` | One menu, such as Dinner. | The set price, if the whole menu has one. |
+| `section` | A heading on it, such as Mains. | The set price, if the section has one. |
+| `product` | A dish or drink. | Its own price, or its first option's. |
+| `option` | A size or choice of a product. | The price of that size or choice. |
+
+A set menu or offer can be a `menu` with no `children`: its `name`, `description` and `price` are all of it.
+
+```json
+{
+  "currencyCode": "GBP",
+  "menus": [
+    {
+      "type": "json",
+      "url": null,
+      "data": {
+        "type": "menu",
+        "name": "Dinner",
+        "currency": "GBP",
+        "children": [
+          {
+            "type": "section",
+            "name": "Mains",
+            "children": [
+              {
+                "type": "product",
+                "name": "Roast hake",
+                "description": "Brown shrimp, sea greens",
+                "price": 1850
+              },
+              {
+                "type": "product",
+                "name": "Catch of the day",
+                "description": null,
+                "price": null
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "name": "Wine",
+            "children": [
+              {
+                "type": "product",
+                "name": "Picpoul de Pinet",
+                "description": null,
+                "price": 750,
+                "children": [
+                  { "type": "option", "name": "175ml", "price": 750 },
+                  { "type": "option", "name": "Bottle", "price": 2900 }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    { "type": "image", "url": "https://example.com/menu.jpg", "data": null }
+  ]
+}
+```
+
+### Menu prices
+
+`price` is a whole number in the currency's minor units, as ISO 4217 sets them. `1850` is £18.50 in GBP and ¥1,850 in JPY.
+
+The currency is the menu's `currency`. If it has none, use the venue's `currencyCode`.
+
+| Currency | Divide `price` by |
+|---|---|
+| BIF, CLP, DJF, GNF, ISK, JPY, KMF, KRW, PYG, RWF, UGX, VND, VUV, XAF, XOF, XPF | 1 |
+| BHD, IQD, JOD, KWD, LYD, OMR, TND | 1000 |
+| All others | 100 |
+
+`null`, or no `price`, means there is no printed price to show. It does not mean free. On a `menu`, `0` means the same.
 
 ## Pagination
 

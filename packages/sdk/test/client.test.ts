@@ -111,6 +111,39 @@ describe("query serialisation", () => {
     assert.equal(stub.calls[0].url, "https://api.allthetables.com/v1/venues");
   });
 
+  test("venues.get returns menus with their dishes and prices", async () => {
+    const menu = {
+      type: "json",
+      url: null,
+      data: {
+        type: "menu",
+        name: "Dinner",
+        currency: "GBP",
+        children: [
+          {
+            type: "section",
+            name: "Mains",
+            children: [
+              { type: "product", name: "Roast hake", description: null, price: 1850 },
+              { type: "product", name: "Catch of the day", description: null, price: null },
+            ],
+          },
+        ],
+      },
+    };
+    const stub = stubFetch(() =>
+      json({ venue: { id: VENUE, name: "AnyTable House", category: "restaurant", menus: [menu] } }),
+    );
+    const client = new AllTheTables({ apiKey: "secret", fetch: stub.fetch });
+    const { menus } = await client.venues.get(VENUE);
+    const data = menus?.[0]?.data;
+    assert.equal(data?.currency, "GBP");
+    assert.deepEqual(
+      data?.children?.[0]?.children?.map((dish) => dish.price),
+      [1850, null],
+    );
+  });
+
   test("venues.getByGooglePlaceId hits the place id route and unwraps venue", async () => {
     const stub = stubFetch(() => json({ venue: { id: VENUE, name: "AnyTable House", category: "restaurant" } }));
     const client = new AllTheTables({ partnerId: PARTNER, apiKey: PRIVATE_KEY, fetch: stub.fetch });

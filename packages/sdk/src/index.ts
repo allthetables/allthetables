@@ -82,6 +82,36 @@ export interface VenueReview {
   reviewDate?: string;
 }
 
+/**
+ * One level of a menu: the menu itself, a section, a dish or drink, or a size
+ * or choice of one. The levels below it are in `children`.
+ */
+export interface VenueMenuItem {
+  type: "menu" | "section" | "product" | "option";
+  name: string;
+  /** Can contain HTML. */
+  description?: string | null;
+  /**
+   * Whole number in the currency's ISO 4217 minor units: 1850 is £18.50 in GBP
+   * and ¥1,850 in JPY. Null or missing when there is no printed price.
+   */
+  price?: number | null;
+  /** ISO 4217. On the menu when known, otherwise use the venue's `currencyCode`. */
+  currency?: string | null;
+  children?: VenueMenuItem[];
+  id?: string | null;
+}
+
+/** A venue's menu. See https://allthetables.com/docs/venues#menus */
+export interface VenueMenu {
+  /** "json" has the menu in `data`. The others are a link in `url`. */
+  type: "json" | "url" | "image" | "file" | (string & {});
+  /** The API sends null when there is no link. On "json", the page the menu was read from. */
+  url?: string;
+  /** The menu itself on "json". On "url" and "file", its name and description when known. */
+  data?: VenueMenuItem | null;
+}
+
 /** A venue. Only `id`, `name` and `category` are always present; other fields depend on the endpoint. */
 export interface Venue {
   id: string;
@@ -153,7 +183,7 @@ export interface Venue {
   /** Only populated by the single-venue endpoints. */
   reviews?: VenueReview[];
   /** Only populated by the single-venue endpoints. */
-  menus?: { type: string; url?: string }[];
+  menus?: VenueMenu[];
   /** Present when availability was requested in the search. */
   availableSlots?: Slot[];
   /** Metres. Present when latitude and longitude were given. */

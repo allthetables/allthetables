@@ -45,6 +45,10 @@ Use `apiKey` on a server. For browser or mobile code, pass `publicKey` instead. 
 
 `dateTime` accepts a string in the form `YYYY-MM-DDTHH:mm:ss` or a `Date`. A `Date` is sent as local wall-clock time with no timezone suffix.
 
+## Menus
+
+`venues.get` returns the venue's `menus`. Prices are whole numbers in the currency's minor units: `1850` is £18.50 in GBP and ¥1,850 in JPY. The types are `VenueMenu` and `VenueMenuItem`, and the [format](https://allthetables.com/docs/venues#menus) is in the docs.
+
 ## Test keys
 
 A test key is a key from the test environment in the portal. Availability on a test key is made up, and no booking system is called, so it costs nothing. The same venue and date always return the same slots. The test venue `d11870bb-c8f3-4395-bae9-f3e774840410` (AnyTable House) always has availability. Other billable calls on a test key use credits in the same way as live calls.
