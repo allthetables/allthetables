@@ -860,16 +860,13 @@ components:
                 format: date
         menus:
           type: array
-          description: "Single-venue endpoints only."
+          description: "Populated on GET /v1/venues/{venueId}. Other responses can leave it empty."
           items:
-            type: object
-            required: [type]
-            properties:
-              type:
-                type: string
-              url:
-                type: string
-                format: uri
+            $ref: "#/components/schemas/VenueMenu"
+        menuStatus:
+          type: string
+          enum: [ready, reading, none]
+          description: "Whether we have the venue's dishes. Single-venue endpoints only. ready: GET /v1/venues/{venueId} returns them in menus. reading: we are reading the menu now, so ask again in a few minutes. none: we found no menu, or are not looking for one. If we have never looked for the venue's menu, a live key asking for the venue or its availability starts the read. A test key starts nothing."
         availableSlots:
           type: array
           description: "Present when availability was requested with dateTime and covers."
@@ -889,6 +886,53 @@ components:
               type: integer
             tripAdvisorLocationId:
               type: integer
+
+    VenueMenu:
+      type: object
+      description: "One of a venue's menus: the menu itself, or a link to it. See https://allthetables.com/docs/venues#menus."
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [json, url, image, file]
+          description: "json has the menu in data. The others are a link in url: to the restaurant's menu page, to a photo, or to a file such as a PDF."
+        url:
+          type: [string, "null"]
+          description: "The link. On a json menu, the page, file or photo it was read from, when there is one."
+        data:
+          description: "The menu itself on a json menu. On url and file menus, its name and description when known."
+          oneOf:
+            - $ref: "#/components/schemas/VenueMenuItem"
+            - type: "null"
+
+    VenueMenuItem:
+      type: object
+      description: "One level of a menu. A menu has sections, a section has products and a product can have options, each in the children of the one above. A set menu or offer can be a menu with no children."
+      required: [type, name]
+      properties:
+        type:
+          type: string
+          enum: [menu, section, product, option]
+          description: "product is a dish or drink. option is a size or choice of one."
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+          description: "Can contain HTML."
+        price:
+          type: [integer, "null"]
+          description: "Whole number in the currency's minor units, as ISO 4217 sets them: 1850 is £18.50 in GBP and ¥1,850 in JPY. Null or missing when there is no printed price to show. On a menu, 0 means the same."
+          example: 1850
+        currency:
+          type: [string, "null"]
+          description: "ISO 4217 code of the prices, on the menu when known. Otherwise use the venue's currencyCode."
+          example: GBP
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/VenueMenuItem"
+        id:
+          type: [string, "null"]
 
     VenueList:
       type: object

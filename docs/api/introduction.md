@@ -8,7 +8,7 @@ The API is organized around REST. It has predictable, resource-oriented URLs, ac
 
 ## What you can build
 
-- **Discovery** — search and browse our normalized venue catalogue, including content, menus, reviews, cuisines, facilities and editorial lists.
+- **Discovery** — search and browse our normalized venue catalogue, including content, [menus](/docs/venues#menus), reviews, cuisines, facilities and editorial lists.
 - **Live availability** — pull real-time slots aggregated across every provider a venue uses, in one normalized shape.
 
 - **Booking links** — every availability slot has a `bookUrl` that opens the provider's booking page for that slot. Send guests to it on any plan. See [Pricing](/docs/pricing).

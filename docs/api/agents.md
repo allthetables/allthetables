@@ -7,7 +7,7 @@ AllTheTables is built for apps, websites and AI agents that need restaurant disc
 ## What an agent can do
 
 - **Search venues** by name, location, cuisine, editorial list or other filters.
-- **Read normalized venue data** including images, menus, facilities, reviews, opening times and provider coverage.
+- **Read normalized venue data** including images, [menus](/docs/venues#menus), facilities, reviews, opening times and provider coverage.
 - **Check live availability** across the providers connected to a venue.
 
 - **Subscribe to webhooks** so your system remains the source of truth after the conversation ends.
