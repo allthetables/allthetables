@@ -322,7 +322,7 @@ paths:
       tags: [Availability]
       operationId: getAvailability
       summary: Get live time slots for one venue.
-      description: "Returns available time slots for one venue, date and party size, fetched live from the venue's reservation book. Costs 2 credits per venue checked (2p) on a live key. Test keys on Free and Pay as you go return made-up availability and cost no credits. The outcome field says whether the answer is available, no_availability, not_bookable, unsupported or error."
+      description: "Returns available time slots for one venue, date and party size, fetched live from the venue's reservation book. If TheFork does not answer, its last answer for the same venue, time and party size is used when it is less than two hours old, and its providerResults entry has checkedAt. Costs 2 credits per venue checked (2p) on a live key. Test keys on Free and Pay as you go return made-up availability and cost no credits. The outcome field says whether the answer is available, no_availability, not_bookable, unsupported or error."
       parameters:
         - $ref: "#/components/parameters/VenueId"
         - name: dateTime
@@ -1007,6 +1007,10 @@ components:
         message:
           type: string
           description: "Why, in words. Absent when the provider answered normally."
+        checkedAt:
+          type: string
+          format: date-time
+          description: "When the provider gave this answer. Only present when it did not answer this time and a recent answer was used."
         failureKind:
           type: string
           enum: [timeout, http_error, provider_error, configuration]
@@ -1028,10 +1032,10 @@ components:
           enum: [available, no_availability, not_bookable, unsupported, error]
         cached:
           type: boolean
-          description: "Whether the answer came from the availability cache. This endpoint always fetches live, so this is false."
+          description: "True when no provider answered live and the whole answer comes from a recent one; see checkedAt in providerResults. Otherwise false."
         cacheDetails:
           type: object
-          description: "Cache source and expiry. Present only when cached is true. The docs do not list its fields."
+          description: "Cache source and expiry. Not sent by this endpoint."
           additionalProperties: true
         bookUrlExpiresAt:
           type: string

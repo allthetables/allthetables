@@ -9,7 +9,9 @@ Availability fetches are metered per venue returned — 2 credits per venue chec
 ## Get availability for a venue
 
 ### `GET /v1/venues/:venueId/availability`
-Returns available time slots for a venue, date and party size. Always returns real-time data.
+Returns available time slots for a venue, date and party size. Slots are read live from each provider.
+
+If TheFork does not answer, its last answer for the same restaurant, time and party size is used, as long as it is less than two hours old. Its entry in `providerResults` then has `checkedAt`, the time that answer was given.
 
 **Query parameters**
 
@@ -51,7 +53,7 @@ Returns available time slots for a venue, date and party size. Always returns re
 | `outcome`                | One word for the whole answer. See [Reading the answer](#reading-the-answer).                                                                                                                |
 | `providerResults`        | One entry per booking provider the venue is on, saying what that provider did with this request.                                                                                             |
 | `providerErrors`         | Everything reported against a provider, as a flat list. Kept for existing integrations; `providerResults` carries the same information in a form that is easier to branch on.                |
-| `cached`, `cacheDetails` | Whether the response came from the availability cache and, if so, its source and expiry. This endpoint always fetches live, so `cached` is `false`.                                          |
+| `cached`                 | `true` when no provider answered live and the whole response comes from a recent answer; see `checkedAt` below. Otherwise `false`.                                                           |
 
 ### Reading the answer
 
@@ -75,6 +77,7 @@ Each `providerResults` entry:
 | `status`      | `available`, `no_availability`, `not_bookable`, `unsupported` or `error`, with the meanings above applied to this one provider. |
 | `slotCount`   | How many of the returned `slots` come from this provider.                                                                       |
 | `message`     | Why, in words. Absent when the provider answered normally.                                                                      |
+| `checkedAt`   | When the provider gave this answer (ISO 8601). Only present when a recent answer was used.                                      |
 | `failureKind` | For `error`: `timeout`, `http_error`, `provider_error` or `configuration`.                                                      |
 | `httpStatus`  | For `error`, the provider's HTTP status when there was one.                                                                     |
 
@@ -113,6 +116,29 @@ A provider that failed with nothing else to fall back on:
       "httpStatus": 503
     }
   ]
+}
+```
+
+TheFork not answering, with a recent answer to use:
+
+```json
+{
+  "success": true,
+  "outcome": "available",
+  "cached": true,
+  "slots": [
+    /* BookingTimeSlot[] */
+  ],
+  "providerResults": [
+    {
+      "provider": "theFork",
+      "status": "available",
+      "slotCount": 6,
+      "checkedAt": "2027-01-08T17:42:10.000Z",
+      "message": "TheFork did not answer just now; this is what it said at 2027-01-08T17:42:10.000Z"
+    }
+  ],
+  "providerErrors": []
 }
 ```
 
