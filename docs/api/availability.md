@@ -4,7 +4,7 @@ Fetch real-time slots, scan multiple days and read pre-booking policies.
 
 Availability slots represent moments of time for which a booking can be placed at a venue. Fetching availability pulls live data from a venue's reservation book; when a venue works with multiple providers, availability is automatically aggregated and normalized into a single slot shape.
 
-Availability fetches are metered per venue returned — 2 credits per venue checked. A single-venue call costs 2 credits; an area/list query (e.g. `GET /v1/venues?dateTime=&covers=`) costs 2 credits for each venue returned. Test keys on Free and Pay as you go make up availability for no credits. See [Pricing](/docs/pricing).
+Availability fetches are metered per venue returned — 2 credits per venue checked. A single-venue call costs 2 credits; an area/list query (e.g. `GET /v1/venues?dateTime=&covers=`) costs 2 credits for each venue returned. Test keys on Free and Pay as you go make up availability for no credits. See [Pricing](/docs/pricing). On Free and Pay as you go, an answer of `not_bookable`, `unsupported` or `error` costs nothing. A restaurant whose whole answer is a recent one (`cached` is `true`) is free too.
 
 ## Get availability for a venue
 

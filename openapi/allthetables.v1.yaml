@@ -322,7 +322,7 @@ paths:
       tags: [Availability]
       operationId: getAvailability
       summary: Get live time slots for one venue.
-      description: "Returns available time slots for one venue, date and party size, fetched live from the venue's reservation book. If TheFork does not answer, its last answer for the same venue, time and party size is used when it is less than two hours old, and its providerResults entry has checkedAt. Costs 2 credits per venue checked (2p) on a live key. Test keys on Free and Pay as you go return made-up availability and cost no credits. The outcome field says whether the answer is available, no_availability, not_bookable, unsupported or error."
+      description: "Returns available time slots for one venue, date and party size, fetched live from the venue's reservation book. If TheFork does not answer, its last answer for the same venue, time and party size is used when it is less than two hours old, and its providerResults entry has checkedAt. Costs 2 credits per venue checked (2p) on a live key. On Free and Pay as you go, an answer of not_bookable, unsupported or error costs no credits. An answer where cached is true is free too. Test keys on Free and Pay as you go return made-up availability and cost no credits. The outcome field says whether the answer is available, no_availability, not_bookable, unsupported or error."
       parameters:
         - $ref: "#/components/parameters/VenueId"
         - name: dateTime
