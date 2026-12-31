@@ -285,6 +285,8 @@ export interface ProviderResult {
   slotCount: number;
   /** Why, in words. Absent when the provider answered normally. */
   message?: string;
+  /** ISO 8601. When the provider gave this answer. Only present when a recent answer was used. */
+  checkedAt?: string;
   /** For status "error". */
   failureKind?: "timeout" | "http_error" | "provider_error" | "configuration";
   /** For status "error", when the provider returned an HTTP status. */
@@ -295,7 +297,7 @@ export interface AvailabilityResponse {
   /** True when there are slots to offer, or a provider answered and nothing is free. */
   success: boolean;
   outcome: AvailabilityOutcome;
-  /** Always false on this endpoint, which fetches live. */
+  /** True when no provider answered live and the whole answer comes from a recent one. */
   cached: boolean;
   cacheDetails?: Record<string, unknown>;
   slots: Slot[];
